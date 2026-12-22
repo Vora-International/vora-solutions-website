@@ -33,7 +33,7 @@ test('every link inside every page goes where it says', async ({ page }) => {
   let clicks = 0;
   for (const name of PAGES) {
     await go(page, name);
-    const links = page.locator('.page.on a[href^="/"]');
+    const links = page.locator('.page.on a[href^="/"]:not([download])');
     for (let i = 0; i < (await links.count()); i++) {
       const link = links.nth(i);
       if (!(await link.isVisible())) continue;

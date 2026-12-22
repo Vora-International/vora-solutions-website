@@ -755,6 +755,25 @@ const tagId = document.documentElement.dataset.ga,
   ask();
   if (innerWidth < 860) all('.lgb details').forEach((d) => (d.open = false));
 }
+// colours: press one to copy its code
+all('[data-copy]').forEach(
+  (b) =>
+    (b.onclick = async () => {
+      const t = b.querySelector('b');
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy);
+        t.textContent = 'Copied';
+      } catch {
+        const r = document.createRange();
+        r.selectNodeContents(t);
+        const s = getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+        t.textContent = document.execCommand('copy') ? 'Copied' : b.dataset.copy;
+      }
+      setTimeout(() => (t.textContent = b.dataset.copy), 1600);
+    }),
+);
 $('yr').textContent = new Date().getFullYear();
 const hz = $('hz');
 if (!calm.matches && matchMedia('(hover:hover)').matches)

@@ -62,5 +62,7 @@ const saved = async (request) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
+  // Brand files always come from the server, so nobody downloads an old logo.
+  if (new URL(request.url).pathname.startsWith('/brand/')) return;
   event.respondWith(request.mode === 'navigate' ? fresh(request) : saved(request));
 });

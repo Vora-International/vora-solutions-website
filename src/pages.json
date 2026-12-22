@@ -7,7 +7,7 @@
   "about": {
     "path": "/about",
     "title": "About Vora: how we work",
-    "description": "Vora builds websites, ERP, POS and integrations for growing companies, schools and non-profits. The plan comes before the work, and we stay after launch."
+    "description": "Vora builds websites, ERP, POS and integrations for growing organisations in any field. The plan comes before the work, and we stay after launch."
   },
   "services": {
     "path": "/services",
@@ -77,7 +77,7 @@
   "work": {
     "path": "/work",
     "title": "Our work: websites and business systems",
-    "description": "Websites and systems Vora has built for factories, schools, travel, waste collection and climate projects. See how each one works."
+    "description": "Websites and systems Vora has built for factories, home care, travel, waste collection and climate projects. See how each one works."
   },
   "work-brandables": {
     "path": "/work/brandables",
@@ -160,6 +160,11 @@
     "path": "/accessibility",
     "title": "Accessibility",
     "description": "How Vora International makes this website easy to use for everyone, what does not work yet and how to tell us about a problem."
+  },
+  "brand": {
+    "path": "/brand",
+    "title": "Brand kit: logos, colours and fonts",
+    "description": "Download the Vora International logo as SVG or PNG, copy the brand colours, get the font and read the four rules for using them."
   },
   "not-found": {
     "path": "/404",

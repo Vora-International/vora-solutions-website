@@ -16,14 +16,14 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('a customer books a call', async ({ page }) => {
-  await page.getByRole('radio', { name: 'School' }).click();
+  await page.getByRole('radio', { name: 'Organisation' }).click();
   await page.getByRole('checkbox', { name: 'ERP system' }).click();
   await page.getByRole('radio', { name: 'Morning' }).click();
   await page.getByRole('textbox', { name: /^Name/ }).fill('Achieng Otieno');
   await page.getByRole('textbox', { name: /^Email/ }).fill('achieng@example.com');
   await page.getByRole('textbox', { name: 'Phone or WhatsApp' }).fill('+254 700 000 000');
   await page.getByLabel('Best day').fill('2099-01-15');
-  await page.getByRole('textbox', { name: 'Company or organisation' }).fill('Hill School & Co');
+  await page.getByRole('textbox', { name: 'Company or organisation' }).fill('Hill & Co');
   await page
     .getByRole('textbox', { name: 'What slows you down' })
     .fill('Fees are on paper.\nReports take a week.');
@@ -36,7 +36,7 @@ test('a customer books a call', async ({ page }) => {
   for (const part of [
     'achieng@example.com',
     '+254 700 000 000',
-    'a school (Hill School & Co)',
+    'an organisation (Hill & Co)',
     'a website, an ERP system',
     '2099-01-15',
     'in the morning',
@@ -160,4 +160,15 @@ test('invoices handle nothing, nonsense and the sample', async ({ page }) => {
   await page.getByRole('button', { name: 'See a sample invoice' }).click();
   await expect(page.locator('#vr')).toBeVisible();
   await expect(page.locator('#ve')).toBeEmpty();
+});
+
+test('the header button stays readable on its own page', async ({ page }) => {
+  await go(page, 'contact');
+  const button = page.locator('header .bkc');
+  const [text, background] = await button.evaluate((e) => {
+    const style = getComputedStyle(e);
+    return [style.color, style.backgroundImage + style.backgroundColor];
+  });
+  expect(text).toBe('rgb(255, 255, 255)');
+  expect(background).not.toContain('rgb(245, 243, 239)');
 });
