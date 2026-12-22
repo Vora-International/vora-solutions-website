@@ -697,6 +697,59 @@ all('[data-go]').forEach(
       }),
   );
 }
+{
+  const ed = () =>
+    all('.edt').forEach((e) => {
+      const r = e.getBoundingClientRect();
+      if (!r.width || r.top > innerHeight * 1.2 || r.bottom < -200) return;
+      e.style.setProperty('--w', r.width + 'px');
+      const one = innerWidth < 900,
+        p = calm.matches
+          ? 1
+          : Math.min(1, Math.max(0, (innerHeight * 0.82 - r.top) / (innerHeight * 0.55)));
+      e.style.setProperty('--p', p.toFixed(4));
+      all('li', e).forEach((l, k) => {
+        const t = l.getBoundingClientRect().top,
+          q = calm.matches ? 1 : one ? (innerHeight * 0.86 - t) / (innerHeight * 0.42) : p * 4 - k;
+        l.style.setProperty('--q', Math.min(1, Math.max(0, q)).toFixed(3));
+      });
+    });
+  const tc = () => {
+    const g = document.querySelector('.page.on .lgx');
+    if (!g) return;
+    const t = g.closest('.page').querySelector('.lgt'),
+      on = t.querySelector('[aria-current]');
+    if (t.dataset.x !== location.hash) {
+      t.dataset.x = location.hash;
+      t.scrollLeft = on.offsetLeft - t.offsetLeft - 20;
+    }
+    const s = all('section', g);
+    let c = s[0];
+    s.forEach((x) => {
+      if (x.getBoundingClientRect().top < innerHeight * 0.4) c = x;
+    });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) c = s.at(-1);
+    all('.page.on .lgb [data-go]').forEach((b) =>
+      b.dataset.go === c.id
+        ? b.setAttribute('aria-current', 'true')
+        : b.removeAttribute('aria-current'),
+    );
+  };
+  let w = 0;
+  const run = () => {
+      w = 0;
+      ed();
+      tc();
+    },
+    ask = () => {
+      if (!w) w = requestAnimationFrame(run);
+    };
+  addEventListener('scroll', ask, { passive: true });
+  addEventListener('resize', ask);
+  addEventListener('hashchange', () => setTimeout(ask, 60));
+  ask();
+  if (innerWidth < 860) all('.lgb details').forEach((d) => (d.open = false));
+}
 $('yr').textContent = new Date().getFullYear();
 const hz = $('hz');
 if (!calm.matches && matchMedia('(hover:hover)').matches)

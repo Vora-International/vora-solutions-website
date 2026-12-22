@@ -14,5 +14,5 @@
 
 ## Known limits
 
-- All 35 pages load as one document. On a very slow line (400 kbit/s) the text shows first and the buttons work later.
+- All 33 pages load as one document. On a very slow line (400 kbit/s) the text shows first and the buttons work later.
 - Search engines see one address, because pages use `#` links. Separate addresses need a move to a framework such as Next.js.

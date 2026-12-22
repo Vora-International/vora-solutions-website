@@ -28,7 +28,7 @@ Open <http://localhost:4173>. After an edit, stop the server and run `npm start`
 ## What is inside
 
 - **Plain HTML, CSS and JavaScript.** No framework. The build script uses only Node.
-- **35 pages in one document.** Moving between pages needs no new download.
+- **33 pages in one document.** Moving between pages needs no new download.
 - **Works offline.** After one full visit, every page and picture opens without a connection.
 - **Works without JavaScript.** The pages can still be read.
 - **Respects the visitor.** Animations stop for people who ask for less motion. Menus and forms work by keyboard.

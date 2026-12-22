@@ -205,6 +205,39 @@ test('never two call buttons, at any position near a button', async ({ page }) =
   expect(wrong).toEqual([]);
 });
 
+test('the four steps play as the page moves, and play back', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('vora-visits', 'no'));
+  await page.goto('/');
+  const steps = page.locator('.page.on .edt li');
+  const played = () =>
+    steps.evaluateAll((all) => all.map((step) => Number(step.style.getPropertyValue('--q'))));
+  const to = (place) =>
+    page.evaluate((share) => {
+      const box = document.querySelector('.page.on .edt').getBoundingClientRect();
+      scrollTo(0, box.top + scrollY - innerHeight + share * (innerHeight + box.height));
+    }, place);
+  await expect(steps).toHaveCount(4);
+  await to(0);
+  await expect.poll(played).toEqual([0, 0, 0, 0]);
+  await to(0.9);
+  await expect.poll(played).toEqual([1, 1, 1, 1]);
+  await to(0);
+  await expect.poll(played).toEqual([0, 0, 0, 0]);
+});
+
+test('legal pages mark the page and the part being read', async ({ page }) => {
+  for (const name of ['privacy', 'cookies', 'terms', 'client-terms', 'accessibility']) {
+    await page.goto(`/#${name}`);
+    const tab = page.locator('.page.on .lgt [aria-current="page"]');
+    await expect(tab).toHaveAttribute('href', `#${name}`);
+    await expect(tab).toBeInViewport({ ratio: 0.95 });
+    if (page.viewportSize().width < 860) await page.locator('.page.on .lgb summary').click();
+    const last = page.locator('.page.on .lgb [data-go]').last();
+    await last.click();
+    await expect(last).toHaveAttribute('aria-current', 'true');
+  }
+});
+
 test('the header fits at every width', async ({ page, isMobile }) => {
   test.skip(isMobile, 'the window is resized by this test');
   await page.goto('/');
