@@ -586,8 +586,6 @@ all('.lps').forEach((x) => {
   };
   addEventListener('scroll', ask, { passive: true });
   addEventListener('resize', ask);
-  x.querySelector('.lpr').onclick = () =>
-    scrollTo({ top: top(), behavior: calm.matches ? 'auto' : 'smooth' });
   draw();
 });
 // headings on every page are typed once, the first time they are seen

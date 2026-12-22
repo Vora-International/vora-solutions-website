@@ -7068,6 +7068,14 @@ a.adr:hover {
     font-size: clamp(38px, 5.6vw, 72px);
   }
 }
+.lpi:last-of-type p a.lpr {
+  background: var(--paper);
+  color: var(--ink);
+}
+.lpi:last-of-type p a.lpr:hover {
+  background: var(--line);
+  color: var(--ink);
+}
 .rw {
   background: linear-gradient(#ffd6c5, #ffd6c5) 0 54%/0 92% no-repeat;
   border-radius: 0.06em;

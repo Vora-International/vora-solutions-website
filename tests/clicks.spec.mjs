@@ -230,8 +230,6 @@ test('every service in the scrolling section can be read and clicked', async ({ 
         await expect(item).toHaveClass(/\bon\b/);
       }
     }
-    await section.getByRole('button', { name: 'Back to the start' }).click();
-    await expect(section.locator('.lpi').first()).toHaveClass(/\bon\b/);
   }
   console.log(`    ${clicks} services clicked`);
   const total = await page.locator('.lpi a').count();
