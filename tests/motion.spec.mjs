@@ -92,20 +92,19 @@ test('the services menu stays open under the mouse', async ({ page, isMobile }) 
 test('the headline is selected, then typed letter by letter', async ({ page }) => {
   await page.goto('/');
   const first = await page.locator('#r1').textContent();
+  // Watched inside the page from the start, because typing is faster than a slow machine can ask.
+  await page.evaluate(() => {
+    const line = document.getElementById('r1');
+    window.typed = new Set();
+    new MutationObserver(() => {
+      if (line.querySelector('.cur')) window.typed.add(line.querySelectorAll('b.y').length);
+    }).observe(line, { childList: true, subtree: true, attributes: true });
+  });
   await page.locator('#r1.sel').waitFor({ timeout: 9000 });
   expect(await page.locator('#r1').textContent()).toBe(first);
-  await page.locator('#r1 .cur').waitFor({ state: 'attached' });
-  // Counted inside the page, because typing is faster than a slow machine can ask.
-  const steps = await page.evaluate(async () => {
-    const line = document.getElementById('r1');
-    const counts = [];
-    while (line.querySelector('.cur')) {
-      counts.push(line.querySelectorAll('b.y').length);
-      await new Promise((done) => setTimeout(done, 8));
-    }
-    return counts;
-  });
-  expect(new Set(steps).size).toBeGreaterThan(2);
+  await page.waitForFunction(() => window.typed.size && !document.querySelector('#r1 .cur'));
+  const steps = await page.evaluate(() => [...window.typed]);
+  expect(steps.length).toBeGreaterThan(2);
   await expect(page.locator('#rt .cur, #rt .sel, #rt .gone')).toHaveCount(0);
   expect(await page.locator('#r1').textContent()).not.toBe(first);
 });
