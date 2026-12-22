@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { test as base, expect } from '@playwright/test';
 
 export const INFO = JSON.parse(readFileSync('src/pages.json', 'utf8'));
+export const CALENDLY = 'https://calendly.com/voraglobal1/30min';
 export const PAGES = Object.keys(INFO);
 const names = Object.fromEntries(PAGES.map((name) => [INFO[name].path, name]));
 
@@ -38,3 +39,13 @@ export const go = async (page, name) => {
 };
 
 export const current = (page) => page.locator('.page.on').getAttribute('data-page');
+
+// Presses a call button and checks that Calendly opens in a new tab.
+export const opensCalendly = async (page, press) => {
+  const context = page.context();
+  await context.route(/^https:\/\/calendly\.com/, (route) =>
+    route.fulfill({ contentType: 'text/html', body: 'calendar' }),
+  );
+  const [tab] = await Promise.all([context.waitForEvent('page'), press()]);
+  await expect(tab).toHaveURL(CALENDLY);
+};

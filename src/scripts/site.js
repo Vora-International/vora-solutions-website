@@ -67,36 +67,27 @@ if (document.getElementById('fm')) {
     sent = () => {
       const w = fm.querySelector('[name=who]:checked').value,
         n = all('[name=need]:checked', fm).map((x) => x.value),
-        b = fm.querySelector('[name=bud]:checked').value,
         j = n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n.at(-1) : n[0] || 'some advice';
       $('sn').innerHTML =
-        `<span><span class="dim">We are</span> <u>${w}</u> <span class="dim">and we need</span> <u>${j}</u>.${b ? ` <span class="dim">Call us</span> <u>${b}</u>.` : ''}</span>`;
+        `<span><span class="dim">We are</span> <u>${w}</u> <span class="dim">and we need</span> <u>${j}</u>.</span>`;
     };
   fm.addEventListener('change', sent);
   sent();
   const enc = (x) =>
-      encodeURIComponent(x.toWellFormed ? x.toWellFormed() : x.replace(/[\ud800-\udfff]/g, '')),
-    today = () => {
-      const d = new Date();
-      return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-    };
-  $('dy1').min = today();
+    encodeURIComponent(x.toWellFormed ? x.toWellFormed() : x.replace(/[\ud800-\udfff]/g, ''));
   fm.onsubmit = (e) => {
     e.preventDefault();
     const val = (i) => $(i).value.trim(),
       a = val('nm'),
-      m = /^[^\s@,;?&]+@[^\s@,;?&]+\.[^\s@,;?&]+$/.test(val('em')),
-      d = val('dy1'),
-      dok = !$('dy1').validity.badInput && (!d || d >= today());
+      m = /^[^\s@,;?&]+@[^\s@,;?&]+\.[^\s@,;?&]+$/.test(val('em'));
     [
       ['nm', 'e1', a, 'Enter your name.'],
       ['em', 'e2', m, 'Enter an email like name@example.com.'],
-      ['dy1', 'e3', dok, 'Choose today or a later day.'],
     ].forEach(([i, x, good, t]) => {
       $(x).textContent = good ? '' : t;
       good ? $(i).removeAttribute('aria-invalid') : $(i).setAttribute('aria-invalid', 'true');
     });
-    const wrong = !a ? 'nm' : !m ? 'em' : !dok ? 'dy1' : '';
+    const wrong = !a ? 'nm' : !m ? 'em' : '';
     if (wrong) {
       $('bd').hidden = true;
       $(wrong).focus();
@@ -106,11 +97,10 @@ if (document.getElementById('fm')) {
         all('[name=need]:checked', fm)
           .map((x) => x.value)
           .join(', ') || 'some advice',
-      t = fm.querySelector('[name=bud]:checked').value || 'any time',
       msg = [
         'Hello Vora,',
         '',
-        'I would like to book a free 30-minute call.',
+        'I would like to talk about a project.',
         '',
         'Name: ' + a,
         'Email: ' + val('em'),
@@ -119,8 +109,6 @@ if (document.getElementById('fm')) {
           fm.querySelector('[name=who]:checked').value +
           (val('co') ? ' (' + val('co') + ')' : ''),
         'I need: ' + n,
-        'Best day: ' + (d || 'any day'),
-        'Best time: ' + t,
         val('ms') ? 'What slows us down: ' + val('ms') : 0,
       ]
         .filter((x) => x !== 0)
@@ -128,7 +116,7 @@ if (document.getElementById('fm')) {
     $('bt').textContent = msg;
     $('bm').href =
       'mailto:hello@vorainternational.com?subject=' +
-      enc('Book a call: ' + a) +
+      enc('Message from ' + a) +
       '&body=' +
       enc(msg);
     $('bs').textContent = '';
@@ -755,6 +743,9 @@ const tagId = document.documentElement.dataset.ga,
   ask();
   if (innerWidth < 860) all('.lgb details').forEach((d) => (d.open = false));
 }
+addEventListener('click', (e) => {
+  if (e.target.closest('a[href*="calendly.com"]')) window.gtag?.('event', 'generate_lead');
+});
 $('yr').textContent = new Date().getFullYear();
 const hz = $('hz');
 if (!calm.matches && matchMedia('(hover:hover)').matches)

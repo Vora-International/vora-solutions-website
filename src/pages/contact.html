@@ -1,6 +1,12 @@
 <div class="page on" data-page="contact">
   <section class="w ko">
     <h1 id="sn" aria-live="polite"></h1>
+    <div class="cll">
+      <a class="b p" href="https://calendly.com/voraglobal1/30min" target="_blank" rel="noopener"
+        >Choose a call time</a
+      >
+      <p>The call is free and takes 30 minutes.<br />Prefer to write? Send us a message below.</p>
+    </div>
     <form id="fm" novalidate>
       <fieldset>
         <legend>Who are you?</legend>
@@ -50,22 +56,6 @@
           >
         </div>
       </fieldset>
-      <fieldset>
-        <legend>When can we call you?</legend>
-        <div class="ch">
-          <label
-            ><input type="radio" name="bud" id="b1" value="in the morning" /><span
-              >Morning</span
-            ></label
-          ><label
-            ><input type="radio" name="bud" id="b2" value="in the afternoon" /><span
-              >Afternoon</span
-            ></label
-          ><label
-            ><input type="radio" name="bud" id="b4" value="" checked /><span>Any time</span></label
-          >
-        </div>
-      </fieldset>
       <label class="fd" for="nm"
         >Name<input
           id="nm"
@@ -91,12 +81,6 @@
           autocomplete="tel"
           maxlength="40"
       /></label>
-      <label class="fd" for="dy1"
-        >Best day (optional)<input id="dy1" name="dy1" type="date" aria-describedby="e3" /><span
-          class="er"
-          id="e3"
-        ></span
-      ></label>
       <label class="fd" for="co"
         >Company or organisation (optional)<input
           id="co"
@@ -109,15 +93,14 @@
       </label>
       <div class="se">
         <p class="g" id="ok" aria-live="polite" style="max-width: 20em">
-          The call is free. We confirm the time within one working day.
+          We answer within one working day.
         </p>
-        <button class="b p" type="submit">Book my call</button>
+        <button class="b" type="submit">Send my message</button>
       </div>
       <div class="bkd" id="bd" hidden tabindex="-1">
         <h2>One last step: press send</h2>
         <p>
-          Your email app should now show this message. Press send there and the call is requested.
-          We confirm the time by email.
+          Your email app should now show this message. Press send there and it is on its way to us.
         </p>
         <pre id="bt"></pre>
         <div class="cta">

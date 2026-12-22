@@ -1,4 +1,4 @@
-import { answerCookies, expect, go, test } from './helpers.mjs';
+import { CALENDLY, PAGES, answerCookies, expect, go, test } from './helpers.mjs';
 
 const mail = async (page) => {
   const url = new URL(await page.locator('#bm').getAttribute('href'));
@@ -8,21 +8,19 @@ const mail = async (page) => {
     body: url.searchParams.get('body'),
   };
 };
-const send = (page) => page.getByRole('button', { name: 'Book my call' }).click();
+const send = (page) => page.getByRole('button', { name: 'Send my message' }).click();
 
 test.beforeEach(async ({ page }) => {
   await answerCookies(page);
   await page.goto('/book-a-call');
 });
 
-test('a customer books a call', async ({ page }) => {
+test('a customer sends a message', async ({ page }) => {
   await page.getByRole('radio', { name: 'Organisation' }).click();
   await page.getByRole('checkbox', { name: 'ERP system' }).click();
-  await page.getByRole('radio', { name: 'Morning' }).click();
   await page.getByRole('textbox', { name: /^Name/ }).fill('Achieng Otieno');
   await page.getByRole('textbox', { name: /^Email/ }).fill('achieng@example.com');
   await page.getByRole('textbox', { name: 'Phone or WhatsApp' }).fill('+254 700 000 000');
-  await page.getByLabel('Best day').fill('2099-01-15');
   await page.getByRole('textbox', { name: 'Company or organisation' }).fill('Hill & Co');
   await page
     .getByRole('textbox', { name: 'What slows you down' })
@@ -32,14 +30,12 @@ test('a customer books a call', async ({ page }) => {
   const { to, subject, body } = await mail(page);
   console.log(`\n--- email that opens ---\nTo: ${to}\nSubject: ${subject}\n\n${body}\n---`);
   expect(to).toBe('hello@vorainternational.com');
-  expect(subject).toBe('Book a call: Achieng Otieno');
+  expect(subject).toBe('Message from Achieng Otieno');
   for (const part of [
     'achieng@example.com',
     '+254 700 000 000',
     'an organisation (Hill & Co)',
     'a website, an ERP system',
-    '2099-01-15',
-    'in the morning',
     'Fees are on paper.\nReports take a week.',
   ])
     expect(body).toContain(part);
@@ -99,13 +95,9 @@ test('bad details are refused, then accepted once fixed', async ({ page }) => {
     await expect(page.locator('#bd')).toBeHidden();
   }
   await page.getByRole('textbox', { name: /^Email/ }).fill('sam@example.com');
-  await page.getByLabel('Best day').fill('2001-01-01');
-  await send(page);
-  await expect(page.locator('#e3')).toHaveText('Choose today or a later day.');
-  await page.getByLabel('Best day').fill('');
   await send(page);
   await expect(page.locator('#bd')).toBeVisible();
-  await expect(page.locator('#e1, #e2, #e3')).toHaveText(['', '', '']);
+  await expect(page.locator('#e1, #e2')).toHaveText(['', '']);
 });
 
 test('nobody can break the form with code, emoji or a very long text', async ({ page }) => {
@@ -171,4 +163,16 @@ test('the header button stays readable on its own page', async ({ page }) => {
   });
   expect(text).toBe('rgb(255, 255, 255)');
   expect(background).not.toContain('rgb(245, 243, 239)');
+});
+
+test('every call button on every page opens Calendly', async ({ page }) => {
+  for (const name of PAGES) {
+    await go(page, name);
+    const buttons = page.locator('.bkc, #mc, .cll a');
+    expect(await buttons.count()).toBeGreaterThan(2);
+    for (const button of await buttons.all()) {
+      await expect(button).toHaveAttribute('href', CALENDLY);
+      await expect(button).toHaveAttribute('target', '_blank');
+    }
+  }
 });

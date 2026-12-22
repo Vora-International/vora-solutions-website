@@ -1,4 +1,4 @@
-import { answerCookies, expect, go, test } from './helpers.mjs';
+import { answerCookies, expect, go, test, opensCalendly } from './helpers.mjs';
 
 test.beforeEach(({ page }) => answerCookies(page));
 
@@ -276,8 +276,7 @@ test('the call button plays: badge, plus, person, "Let’s talk"', async ({ page
   if (!isMobile) await page.mouse.move(5, 400);
   await expect.poll(() => shown('.k1')).toBe(1);
   await expect.poll(() => shown('.k6')).toBe(0);
-  await button.click();
-  await expect(page.locator('.page.on')).toHaveAttribute('data-page', 'contact');
+  await opensCalendly(page, () => button.click());
 });
 
 test('pause stops the movement and play starts it again', async ({ page }) => {
@@ -339,7 +338,7 @@ test('the menu works by touch, mouse and keyboard', async ({ page }) => {
   await go(page, 'about');
 });
 
-test('a keyboard alone can reach the booking page', async ({ page }) => {
+test('a keyboard alone can open the calendar', async ({ page }) => {
   await page.goto('/');
   for (let i = 0; i < 30; i++) {
     await page.keyboard.press('Tab');
@@ -352,8 +351,7 @@ test('a keyboard alone can reach the booking page', async ({ page }) => {
     });
     expect(place.seen).toBe(true);
     if (!place.call) continue;
-    await page.keyboard.press('Enter');
-    await expect(page.locator('.page.on')).toHaveAttribute('data-page', 'contact');
+    await opensCalendly(page, () => page.keyboard.press('Enter'));
     return;
   }
   throw new Error('The call button was not reached in 30 tabs');
