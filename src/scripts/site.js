@@ -39,18 +39,19 @@ pick($('wf'), (b) =>
 );
 
 // words fill as you read
-const mc = $('mc');
+const mc = $('mc'),
+  calls = all('main .bkc,footer .bkc'),
+  lastCall = document.querySelector('footer .bkc');
 let tick = 0,
   cur = 'home';
 const onS = () => {
   tick = 0;
-  mc.classList.toggle(
-    'on',
-    scrollY > innerHeight * 0.9 &&
-      cur !== 'contact' &&
-      cur !== 'plan' &&
-      scrollY + innerHeight < document.documentElement.scrollHeight - innerHeight * 0.9,
-  );
+  const near = calls.some((b) => {
+      const r = b.getBoundingClientRect();
+      return r.width && r.bottom > 20 && r.top < innerHeight + 120;
+    }),
+    end = lastCall.getBoundingClientRect().top < innerHeight + 120;
+  mc.classList.toggle('on', scrollY > 120 && !near && !end && cur !== 'contact' && cur !== 'plan');
 };
 addEventListener(
   'scroll',
@@ -294,8 +295,9 @@ const route = (first) => {
       (e) => {
         e.forEach((x) => (x.isIntersecting ? seen.add(x.target) : seen.delete(x.target)));
         one();
+        onS();
       },
-      { rootMargin: '-78px 0px 0px' },
+      { rootMargin: '-20px 0px 0px' },
     );
   all('main .bkc,footer .bkc').forEach((b) => eye.observe(b));
   // select the old words, then type the new ones. While a line rests, its logo changes: ERPNext, Odoo, Dynamics

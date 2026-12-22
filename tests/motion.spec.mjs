@@ -179,6 +179,49 @@ test('only one call button is on screen at a time', async ({ page }) => {
   expect(counts[0]).toBe(1);
 });
 
+test('never two call buttons, at any position near a button', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('vora-visits', 'no'));
+  await page.goto('/');
+  await page.waitForTimeout(900);
+  const places = await page.evaluate(() =>
+    [...document.querySelectorAll('.page.on .bkc, footer .bkc')].flatMap((button) => {
+      const box = button.getBoundingClientRect();
+      const start = box.top + scrollY - innerHeight - 160;
+      const end = box.bottom + scrollY + 40;
+      const last = document.documentElement.scrollHeight - innerHeight;
+      const steps = [];
+      for (let y = Math.max(0, start); y <= Math.min(end, last); y += 40) steps.push(y);
+      return steps;
+    }),
+  );
+  const wrong = [];
+  for (const y of places) {
+    await page.evaluate((top) => scrollTo(0, top), y);
+    await page.waitForTimeout(500);
+    const count = await visibleCalls(page);
+    if (count > 1) wrong.push(`${count} at ${Math.round(y)}px`);
+  }
+  console.log(`    ${places.length} positions checked`);
+  expect(wrong).toEqual([]);
+});
+
+test('the header fits at every width', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the window is resized by this test');
+  await page.goto('/');
+  for (const width of [
+    340, 430, 600, 740, 759, 760, 761, 800, 819, 820, 821, 860, 960, 1100, 1600,
+  ]) {
+    await page.setViewportSize({ width, height: 760 });
+    const menu = page.locator('#nav');
+    if (width <= 820) await expect(menu, `${width}px`).toBeHidden();
+    else await expect(menu, `${width}px`).toBeVisible();
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(extra, `sideways scroll at ${width}px`).toBe(0);
+  }
+});
+
 test('the call button plays: badge, plus, person, "Let’s talk"', async ({ page, isMobile }) => {
   await page.goto('/');
   const button = page.locator('.hq .bkc');
