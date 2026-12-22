@@ -95,8 +95,16 @@ test('the headline is selected, then typed letter by letter', async ({ page }) =
   await page.locator('#r1.sel').waitFor({ timeout: 9000 });
   expect(await page.locator('#r1').textContent()).toBe(first);
   await page.locator('#r1 .cur').waitFor({ state: 'attached' });
-  const steps = [];
-  while (await page.locator('#r1 .cur').count()) steps.push(await page.locator('#r1 b.y').count());
+  // Counted inside the page, because typing is faster than a slow machine can ask.
+  const steps = await page.evaluate(async () => {
+    const line = document.getElementById('r1');
+    const counts = [];
+    while (line.querySelector('.cur')) {
+      counts.push(line.querySelectorAll('b.y').length);
+      await new Promise((done) => setTimeout(done, 8));
+    }
+    return counts;
+  });
   expect(new Set(steps).size).toBeGreaterThan(2);
   await expect(page.locator('#rt .cur, #rt .sel, #rt .gone')).toHaveCount(0);
   expect(await page.locator('#r1').textContent()).not.toBe(first);
@@ -227,9 +235,9 @@ test('the four steps play as the page moves, and play back', async ({ page }) =>
 
 test('legal pages mark the page and the part being read', async ({ page }) => {
   for (const name of ['privacy', 'cookies', 'terms', 'client-terms', 'accessibility']) {
-    await page.goto(`/#${name}`);
+    await go(page, name);
     const tab = page.locator('.page.on .lgt [aria-current="page"]');
-    await expect(tab).toHaveAttribute('href', `#${name}`);
+    await expect(tab).toHaveAttribute('href', `/${name}`);
     await expect(tab).toBeInViewport({ ratio: 0.95 });
     if (page.viewportSize().width < 860) await page.locator('.page.on .lgb summary').click();
     const last = page.locator('.page.on .lgb [data-go]').last();

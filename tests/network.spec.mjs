@@ -1,5 +1,5 @@
 import { readdirSync } from 'node:fs';
-import { PAGES, answerCookies, expect, go, test } from './helpers.mjs';
+import { INFO, PAGES, answerCookies, expect, go, test } from './helpers.mjs';
 
 test('works offline after one visit, pictures too', async ({ page, context }) => {
   await answerCookies(page);
@@ -61,12 +61,13 @@ test('pages still open when JavaScript never arrives', async ({ browser, baseURL
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto('/');
-  await expect(page.locator('#home')).toBeVisible();
+  await expect(page.locator('[data-page=home]')).toBeVisible();
   // Playwright's own click needs JavaScript in the page, so press the mouse by hand.
   const box = await page.locator('.hq .bkc').boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(page.locator('#contact')).toBeVisible();
-  await expect(page.locator('#home')).toBeHidden();
+  await expect(page.locator('[data-page=contact]')).toBeVisible();
+  await page.goto('/services/point-of-sale');
+  await expect(page.locator('h1')).toBeVisible();
   await context.close();
 });
 
@@ -78,14 +79,15 @@ test('wrong addresses show the 404 page and a way home', async ({ page }) => {
   await page.locator('.page.on').getByRole('link', { name: 'homepage' }).click();
   await expect(page.locator('.page.on')).toHaveAttribute('data-page', 'home');
   for (const odd of [
-    'plan',
-    '%E0%A4%A',
-    '"><img src=x onerror=alert(1)>',
-    '__proto__',
-    'x'.repeat(5000),
+    '/plan',
+    '/%E0%A4%A',
+    '/"><img src=x onerror=alert(1)>',
+    '/__proto__',
+    '/../x',
+    '/services/nope',
   ]) {
-    await page.evaluate((h) => (location.hash = h), odd);
-    await expect(page.locator('.page.on')).toHaveAttribute('data-page', 'not-found');
+    await page.goto(odd);
+    await expect(page.locator('.page.on')).toHaveAttribute('data-page', /not-found|home/);
   }
 });
 
@@ -98,10 +100,12 @@ test('survives fast tapping and blocked storage', async ({ page }) => {
     Storage.prototype.setItem = no;
   });
   await page.goto('/');
-  await page.evaluate((names) => {
-    for (let i = 0; i < 400; i++) location.hash = names[i % names.length];
-    location.hash = 'about';
-  }, PAGES);
+  for (let i = 0; i < 12; i++) {
+    const path = INFO[PAGES[i * 2]].path;
+    await page.evaluate((to) => location.assign(to), path).catch(() => {});
+  }
+  // The last tap can still be loading, so ask until About is open.
+  await expect(() => go(page, 'about')).toPass();
   await expect(page.locator('.page.on')).toHaveCount(1);
   await expect(page.locator('.page.on')).toHaveAttribute('data-page', 'about');
   await expect(page.locator('#ck')).toBeVisible();

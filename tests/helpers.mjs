@@ -1,7 +1,12 @@
-import { readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { test as base, expect } from '@playwright/test';
 
-export const PAGES = readdirSync('src/pages').map((f) => f.replace('.html', ''));
+export const INFO = JSON.parse(readFileSync('src/pages.json', 'utf8'));
+export const PAGES = Object.keys(INFO);
+const names = Object.fromEntries(PAGES.map((name) => [INFO[name].path, name]));
+
+// The page a link leads to: /services/integrations → service-links
+export const leadsTo = (href) => names[href.split('#')[0]];
 
 // Every test fails if the page throws an error or logs one.
 export const test = base.extend({
@@ -28,7 +33,7 @@ export const answerCookies = (page) =>
   });
 
 export const go = async (page, name) => {
-  await page.evaluate((n) => (location.hash = n), name);
+  await page.goto(INFO[name].path);
   await expect(page.locator('.page.on')).toHaveAttribute('data-page', name);
 };
 

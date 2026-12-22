@@ -31,6 +31,10 @@ createServer(async (request, response) => {
   if (path === '/') path = '/index.html';
   let status = 200;
   let body = await readFile(join('dist', path)).catch(() => null);
+  if (!body && !extname(path)) {
+    path += '.html';
+    body = await readFile(join('dist', path)).catch(() => null);
+  }
   if (!body) {
     status = 404;
     path = '/404.html';

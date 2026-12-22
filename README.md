@@ -27,12 +27,13 @@ Open <http://localhost:4173>. After an edit, stop the server and run `npm start`
 
 ## What is inside
 
-- **Plain HTML, CSS and JavaScript.** No framework. The build script uses only Node.
-- **33 pages in one document.** Moving between pages needs no new download.
+- **Plain HTML, CSS and JavaScript.** No framework. A short build script joins the parts and makes them small.
+- **A real address for each of the 33 pages.** Every page has its own title, description and structured data.
+- **Ready for search and AI tools.** The build writes the sitemap, the robots file and `llms.txt`.
 - **Works offline.** After one full visit, every page and picture opens without a connection.
 - **Works without JavaScript.** The pages can still be read.
 - **Respects the visitor.** Animations stop for people who ask for less motion. Menus and forms work by keyboard.
-- **No trackers.** Nothing is loaded from other companies.
+- **Private by default.** Google Analytics loads only after a visitor says yes, and only when an id is set.
 
 <img src="docs/services.png" width="860" alt="The scrolling services section: the words We build websites, shops and apps inside a browser window" />
 
@@ -41,6 +42,8 @@ Open <http://localhost:4173>. After an edit, stop the server and run `npm start`
 ```text
 ├── src/
 │   ├── layout.html        The document around every page
+│   ├── pages.json         Address, title and description of each page
+│   ├── site.config.json   Domain, email, Analytics and Search Console
 │   ├── pages/             One file per page
 │   ├── partials/          Header and footer
 │   ├── scripts/
@@ -75,6 +78,7 @@ The tests open the built site in Chromium and use it the way a customer does, at
 | `tests/clicks.spec.mjs`  | Every link, button and service, the back button, cookies                       |
 | `tests/booking.spec.mjs` | Booking, tracking and invoices with good, empty, wrong and hostile input       |
 | `tests/network.spec.mjs` | Offline, a slow connection, failed files, no JavaScript, wrong addresses       |
+| `tests/search.spec.mjs`  | Titles, structured data, sitemap, analytics consent                            |
 | `tests/motion.spec.mjs`  | The typed headline, the scrolling section, the menu, keyboard use, less motion |
 
 Install the browser once, then run them:
@@ -94,7 +98,7 @@ One size only: `npm test -- --project=phone`
 
 - **Booking.** The form opens a ready-written email. It does not check a calendar.
 - **Project tracking and invoices.** Both show a labelled sample. They need a back end.
-- **Visit counting.** The cookie choice is saved, but no analytics tool is installed.
+- **Visit counting.** Add the Google Analytics id in `src/site.config.json`. See [docs/search-setup.md](docs/search-setup.md).
 
 See [docs/open-items.md](docs/open-items.md) for the full list.
 

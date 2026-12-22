@@ -12,7 +12,7 @@ const send = (page) => page.getByRole('button', { name: 'Book my call' }).click(
 
 test.beforeEach(async ({ page }) => {
   await answerCookies(page);
-  await page.goto('/#contact');
+  await page.goto('/book-a-call');
 });
 
 test('a customer books a call', async ({ page }) => {

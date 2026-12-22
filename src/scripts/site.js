@@ -1,7 +1,5 @@
-// Ids let the pages work before this file loads. After that the router takes over.
-for (const p of document.querySelectorAll('.page')) p.removeAttribute('id');
-
-const $ = (i) => document.getElementById(i),
+// Every page shares this file. A part that is not on this page gets an empty stand-in.
+const $ = (i) => document.getElementById(i) || document.createElement('i'),
   all = (s, e = document) => [...e.querySelectorAll(s)],
   calm = matchMedia('(prefers-reduced-motion:reduce)'),
   wait = (t) => new Promise((r) => setTimeout(r, calm.matches ? Math.min(t, 250) : t));
@@ -43,7 +41,7 @@ const mc = $('mc'),
   calls = all('main .bkc,footer .bkc'),
   lastCall = document.querySelector('footer .bkc');
 let tick = 0,
-  cur = 'home';
+  cur = document.querySelector('.page').dataset.page;
 const onS = () => {
   tick = 0;
   const near = calls.some((b) => {
@@ -64,149 +62,130 @@ addEventListener('resize', onS);
 onS();
 
 // brief sentence and form
-const fm = $('fm'),
-  sent = () => {
-    const w = fm.querySelector('[name=who]:checked').value,
-      n = all('[name=need]:checked', fm).map((x) => x.value),
-      b = fm.querySelector('[name=bud]:checked').value,
-      j = n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n.at(-1) : n[0] || 'some advice';
-    $('sn').innerHTML =
-      `<span><span class="dim">We are</span> <u>${w}</u> <span class="dim">and we need</span> <u>${j}</u>.${b ? ` <span class="dim">Call us</span> <u>${b}</u>.` : ''}</span>`;
+if (document.getElementById('fm')) {
+  const fm = $('fm'),
+    sent = () => {
+      const w = fm.querySelector('[name=who]:checked').value,
+        n = all('[name=need]:checked', fm).map((x) => x.value),
+        b = fm.querySelector('[name=bud]:checked').value,
+        j = n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n.at(-1) : n[0] || 'some advice';
+      $('sn').innerHTML =
+        `<span><span class="dim">We are</span> <u>${w}</u> <span class="dim">and we need</span> <u>${j}</u>.${b ? ` <span class="dim">Call us</span> <u>${b}</u>.` : ''}</span>`;
+    };
+  fm.addEventListener('change', sent);
+  sent();
+  const enc = (x) =>
+      encodeURIComponent(x.toWellFormed ? x.toWellFormed() : x.replace(/[\ud800-\udfff]/g, '')),
+    today = () => {
+      const d = new Date();
+      return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    };
+  $('dy1').min = today();
+  fm.onsubmit = (e) => {
+    e.preventDefault();
+    const val = (i) => $(i).value.trim(),
+      a = val('nm'),
+      m = /^[^\s@,;?&]+@[^\s@,;?&]+\.[^\s@,;?&]+$/.test(val('em')),
+      d = val('dy1'),
+      dok = !$('dy1').validity.badInput && (!d || d >= today());
+    [
+      ['nm', 'e1', a, 'Enter your name.'],
+      ['em', 'e2', m, 'Enter an email like name@example.com.'],
+      ['dy1', 'e3', dok, 'Choose today or a later day.'],
+    ].forEach(([i, x, good, t]) => {
+      $(x).textContent = good ? '' : t;
+      good ? $(i).removeAttribute('aria-invalid') : $(i).setAttribute('aria-invalid', 'true');
+    });
+    const wrong = !a ? 'nm' : !m ? 'em' : !dok ? 'dy1' : '';
+    if (wrong) {
+      $('bd').hidden = true;
+      $(wrong).focus();
+      return;
+    }
+    const n =
+        all('[name=need]:checked', fm)
+          .map((x) => x.value)
+          .join(', ') || 'some advice',
+      t = fm.querySelector('[name=bud]:checked').value || 'any time',
+      msg = [
+        'Hello Vora,',
+        '',
+        'I would like to book a free 30-minute call.',
+        '',
+        'Name: ' + a,
+        'Email: ' + val('em'),
+        val('ph') ? 'Phone: ' + val('ph') : 0,
+        'I am with: ' +
+          fm.querySelector('[name=who]:checked').value +
+          (val('co') ? ' (' + val('co') + ')' : ''),
+        'I need: ' + n,
+        'Best day: ' + (d || 'any day'),
+        'Best time: ' + t,
+        val('ms') ? 'What slows us down: ' + val('ms') : 0,
+      ]
+        .filter((x) => x !== 0)
+        .join('\n');
+    $('bt').textContent = msg;
+    $('bm').href =
+      'mailto:hello@vorainternational.com?subject=' +
+      enc('Book a call: ' + a) +
+      '&body=' +
+      enc(msg);
+    $('bs').textContent = '';
+    $('bd').hidden = false;
+    $('bd').focus({ preventScroll: true });
+    $('bd').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
+    window.gtag?.('event', 'generate_lead');
+    $('bm').click();
   };
-fm.addEventListener('change', sent);
-sent();
-const enc = (x) =>
-    encodeURIComponent(x.toWellFormed ? x.toWellFormed() : x.replace(/[\ud800-\udfff]/g, '')),
-  today = () => {
-    const d = new Date();
-    return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-  };
-$('dy1').min = today();
-fm.onsubmit = (e) => {
-  e.preventDefault();
-  const val = (i) => $(i).value.trim(),
-    a = val('nm'),
-    m = /^[^\s@,;?&]+@[^\s@,;?&]+\.[^\s@,;?&]+$/.test(val('em')),
-    d = val('dy1'),
-    dok = !$('dy1').validity.badInput && (!d || d >= today());
-  [
-    ['nm', 'e1', a, 'Enter your name.'],
-    ['em', 'e2', m, 'Enter an email like name@example.com.'],
-    ['dy1', 'e3', dok, 'Choose today or a later day.'],
-  ].forEach(([i, x, good, t]) => {
-    $(x).textContent = good ? '' : t;
-    good ? $(i).removeAttribute('aria-invalid') : $(i).setAttribute('aria-invalid', 'true');
-  });
-  const wrong = !a ? 'nm' : !m ? 'em' : !dok ? 'dy1' : '';
-  if (wrong) {
-    $('bd').hidden = true;
-    $(wrong).focus();
-    return;
-  }
-  const n =
-      all('[name=need]:checked', fm)
-        .map((x) => x.value)
-        .join(', ') || 'some advice',
-    t = fm.querySelector('[name=bud]:checked').value || 'any time',
-    msg = [
-      'Hello Vora,',
-      '',
-      'I would like to book a free 30-minute call.',
-      '',
-      'Name: ' + a,
-      'Email: ' + val('em'),
-      val('ph') ? 'Phone: ' + val('ph') : 0,
-      'I am with: ' +
-        fm.querySelector('[name=who]:checked').value +
-        (val('co') ? ' (' + val('co') + ')' : ''),
-      'I need: ' + n,
-      'Best day: ' + (d || 'any day'),
-      'Best time: ' + t,
-      val('ms') ? 'What slows us down: ' + val('ms') : 0,
-    ]
-      .filter((x) => x !== 0)
-      .join('\n');
-  $('bt').textContent = msg;
-  $('bm').href =
-    'mailto:hello@vorainternational.com?subject=' + enc('Book a call: ' + a) + '&body=' + enc(msg);
-  $('bs').textContent = '';
-  $('bd').hidden = false;
-  $('bd').focus({ preventScroll: true });
-  $('bd').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
-  $('bm').click();
-};
-$('bc').onclick = async () => {
-  let ok = false;
-  try {
-    await navigator.clipboard.writeText($('bt').textContent);
-    ok = true;
-  } catch {
-    const r = document.createRange();
-    r.selectNodeContents($('bt'));
-    const s = getSelection();
-    s.removeAllRanges();
-    s.addRange(r);
+  $('bc').onclick = async () => {
+    let ok = false;
     try {
-      ok = document.execCommand('copy');
-    } catch {}
-  }
-  $('bs').textContent = ok
-    ? 'Copied. Paste it in an email to hello@vorainternational.com.'
-    : 'The message is selected. Copy it, then email it to hello@vorainternational.com.';
-};
-fm.addEventListener('input', () => {
-  $('bd').hidden = true;
-});
+      await navigator.clipboard.writeText($('bt').textContent);
+      ok = true;
+    } catch {
+      const r = document.createRange();
+      r.selectNodeContents($('bt'));
+      const s = getSelection();
+      s.removeAllRanges();
+      s.addRange(r);
+      try {
+        ok = document.execCommand('copy');
+      } catch {}
+    }
+    $('bs').textContent = ok
+      ? 'Copied. Paste it in an email to hello@vorainternational.com.'
+      : 'The message is selected. Copy it, then email it to hello@vorainternational.com.';
+  };
+  fm.addEventListener('input', () => {
+    $('bd').hidden = true;
+  });
 
-// pages: each address after # is a page, and Back returns to where you were
-const pages = all('.page'),
-  pos = {};
-let click = false;
-history.scrollRestoration = 'manual';
-addEventListener('click', (e) => {
-  const l = e.target.closest('a[href^="#"]');
-  if (!l) return;
-  click = true;
-  if (l.dataset.need) {
-    all('[name=need]', fm).forEach((x) => (x.checked = x.id === l.dataset.need));
+  // A service link can choose the need and fill in the message: /book-a-call#need=n4&ask=Logo
+  const wish = new URLSearchParams(location.hash.slice(1));
+  if (wish.has('need')) {
+    all('[name=need]', fm).forEach((x) => (x.checked = x.id === wish.get('need')));
     sent();
   }
-  if (l.getAttribute('href') === '#' + cur) {
-    e.preventDefault();
-    click = false;
-    menu(false);
-    scrollTo({ top: 0, behavior: 'smooth' });
-  }
+  if (wish.has('ask')) $('ms').value = 'We need: ' + wish.get('ask').slice(0, 200) + '.';
+}
+// Links from before every page had its own address: /#work
+const OLD = __PAGES__,
+  old = location.hash.slice(1);
+if (Object.hasOwn(OLD, old)) location.replace(OLD[old]);
+all('a', nav).forEach((l) => {
+  const t = l.getAttribute('href');
+  if (t === location.pathname || (t !== '/' && location.pathname.startsWith(t + '/')))
+    l.setAttribute('aria-current', 'page');
 });
-const route = (first) => {
-  const h = location.hash.slice(1) || document.documentElement.dataset.start || 'home',
-    p =
-      pages.find((x) => x.dataset.page === h) || pages.find((x) => x.dataset.page === 'not-found');
-  if (!first) pos[cur] = route.y || 0;
-  cur = p.dataset.page;
-  pages.forEach((x) => x.classList.toggle('on', x === p));
-  document.title = p.dataset.title + (cur === 'home' ? '' : ' | Vora');
-  all('a', nav).forEach((l) => {
-    const t = l.getAttribute('href').slice(1);
-    if (
-      cur === t ||
-      (t === 'work' && cur.startsWith('work-')) ||
-      (t === 'services' && cur.startsWith('service-'))
-    )
-      l.setAttribute('aria-current', 'page');
-    else l.removeAttribute('aria-current');
-  });
+addEventListener('click', (e) => {
+  const l = e.target.closest('a[href^="/"]');
+  if (!l || e.ctrlKey || e.metaKey || e.shiftKey || l.getAttribute('href') !== location.pathname)
+    return;
+  e.preventDefault();
   menu(false);
-  if (!first) {
-    scrollTo({ top: click ? 0 : pos[cur] || 0, behavior: 'instant' });
-    const t = p.querySelector('h1');
-    t.tabIndex = -1;
-    t.focus({ preventScroll: true });
-  }
-  click = false;
-  dispatchEvent(new Event('resize'));
-  onS();
-};
+  scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
+});
 {
   const R = [
       ['chasing orders.', 'an online shop.'],
@@ -289,6 +268,13 @@ const route = (first) => {
     }).onfinish = () => o.remove();
   };
   document.documentElement.classList.add('js');
+  // The logo belt needs its list twice to loop. Made here, so the page stays small.
+  const belt = document.querySelector('.lgw');
+  if (belt) {
+    const copy = belt.querySelector('ul').cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true');
+    belt.append(copy);
+  }
   const seen = new Set(),
     one = () => document.body.classList.toggle('one', seen.size > 0),
     eye = new IntersectionObserver(
@@ -364,7 +350,7 @@ const route = (first) => {
   };
   $('rt').onmouseenter = () => (hold = true);
   $('rt').onmouseleave = () => (hold = false);
-  if (!calm.matches)
+  if (!calm.matches && cur === 'home')
     (async () => {
       for (;;) {
         await nap(1500);
@@ -457,13 +443,12 @@ if (matchMedia('(hover:none)').matches && !calm.matches) {
           n = b.closest('.ins')?.querySelector('.nt2');
         m.removeAttribute('width');
         m.removeAttribute('height');
-        m.src = 'img/' + b.dataset.f + '.webp';
+        m.src = '/img/' + b.dataset.f + '.webp';
         m.alt = i.alt;
         d.querySelector('p').textContent = i.alt + (n ? ' ' + n.textContent : '');
         d.showModal();
       }),
   );
-  addEventListener('hashchange', () => d.open && d.close());
 }
 {
   const p = $('pz');
@@ -473,10 +458,7 @@ if (matchMedia('(hover:none)').matches && !calm.matches) {
     p.setAttribute('aria-label', o ? 'Start movement' : 'Pause movement');
   };
 }
-addEventListener('click', (e) => {
-  const a = e.target.closest('[data-ask]');
-  if (a) $('ms').value = 'We need: ' + a.dataset.ask + '.';
-});
+
 {
   const m = $('mm'),
     b = $('svb'),
@@ -507,7 +489,6 @@ addEventListener('click', (e) => {
       b.focus();
     }
   });
-  addEventListener('hashchange', () => set(false));
   m.addEventListener('focusout', (e) => {
     if (!m.contains(e.relatedTarget) && innerWidth > 820) set(false);
   });
@@ -561,7 +542,7 @@ all('.lps').forEach((x) => {
       all('.caw', h).forEach((c) => c.remove());
     });
     if (n < 0) return;
-    if (calm.matches) {
+    if (calm.matches || was < 0) {
       I[n].classList.add('fin');
       return;
     }
@@ -595,7 +576,6 @@ all('.lps').forEach((x) => {
     if (!x.offsetHeight) return;
     const p = ((scrollY - top()) / span()) * (I.length - 1);
     let n = Math.max(0, Math.min(I.length - 1, Math.round(p)));
-    if (p < -1.2) n = -1;
     if (n === at) return;
     const was = at;
     at = n;
@@ -669,6 +649,32 @@ all('[data-go]').forEach(
       t.focus({ preventScroll: true });
     }),
 );
+// Google Analytics loads only after a visitor says yes, and only if src/site.config.json has an id.
+const tagId = document.documentElement.dataset.ga,
+  count = (yes) => {
+    if (!tagId) return;
+    window['ga-disable-' + tagId] = !yes;
+    if (!yes) {
+      for (const c of document.cookie.split('; ')) {
+        const n = c.split('=')[0];
+        if (n.startsWith('_ga'))
+          for (const d of ['', '; domain=' + location.hostname, '; domain=.' + location.hostname])
+            document.cookie = n + '=; max-age=0; path=/' + d;
+      }
+      return;
+    }
+    if (window.gtag) return;
+    window.dataLayer = [];
+    window.gtag = function () {
+      dataLayer.push(arguments);
+    };
+    gtag('js', new Date());
+    gtag('config', tagId, { allow_google_signals: false, allow_ad_personalization_signals: false });
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(tagId);
+    document.head.append(s);
+  };
 {
   const c = $('ck');
   let v = null;
@@ -679,6 +685,7 @@ all('[data-go]').forEach(
     c.hidden = !o;
     document.body.classList.toggle('cko', o);
   };
+  if (v === 'yes') count(true);
   if (!v) setTimeout(() => sh(true), 2500);
   all('[data-v]', c).forEach(
     (b) =>
@@ -686,6 +693,7 @@ all('[data-go]').forEach(
         try {
           localStorage.setItem('vora-visits', b.dataset.v);
         } catch {}
+        count(b.dataset.v === 'yes');
         sh(false);
       }),
   );
@@ -719,8 +727,8 @@ all('[data-go]').forEach(
     if (!g) return;
     const t = g.closest('.page').querySelector('.lgt'),
       on = t.querySelector('[aria-current]');
-    if (t.dataset.x !== location.hash) {
-      t.dataset.x = location.hash;
+    if (!t.dataset.x) {
+      t.dataset.x = '1';
       t.scrollLeft = on.offsetLeft - t.offsetLeft - 20;
     }
     const s = all('section', g);
@@ -746,7 +754,6 @@ all('[data-go]').forEach(
     };
   addEventListener('scroll', ask, { passive: true });
   addEventListener('resize', ask);
-  addEventListener('hashchange', () => setTimeout(ask, 60));
   ask();
   if (innerWidth < 860) all('.lgb details').forEach((d) => (d.open = false));
 }
@@ -757,15 +764,6 @@ if (!calm.matches && matchMedia('(hover:hover)').matches)
     hz.style.setProperty('--px', (e.clientX / innerWidth - 0.5).toFixed(3));
     hz.style.setProperty('--py', (e.clientY / innerHeight - 0.5).toFixed(3));
   });
-addEventListener(
-  'scroll',
-  () => {
-    route.y = scrollY;
-  },
-  { passive: true },
-);
-addEventListener('hashchange', () => route());
-route(true);
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker
@@ -774,7 +772,7 @@ if ('serviceWorker' in navigator) {
       const { active } = await navigator.serviceWorker.ready,
         net = navigator.connection;
       if (!net?.saveData && !/2g/.test(net?.effectiveType || ''))
-        setTimeout(() => active.postMessage('save-pictures'), 4000);
+        setTimeout(() => active.postMessage('save-site'), 4000);
     })
     .catch(() => {});
 }

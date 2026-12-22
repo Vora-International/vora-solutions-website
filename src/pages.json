@@ -1,0 +1,170 @@
+{
+  "home": {
+    "path": "/",
+    "title": "Vora Solutions: websites, ERP, POS and integrations",
+    "description": "Vora builds websites, ERP systems, points of sale and the links between them. One team, from the first call to long after launch."
+  },
+  "about": {
+    "path": "/about",
+    "title": "About Vora: how we work",
+    "description": "Vora builds websites, ERP, POS and integrations for growing companies, schools and non-profits. The plan comes before the work, and we stay after launch."
+  },
+  "services": {
+    "path": "/services",
+    "title": "Services: websites, ERP, POS, AI and support",
+    "description": "Everything Vora builds and looks after: websites, shops, ERP, point of sale, integrations, AI, dashboards, search, design, video and security."
+  },
+  "service-websites": {
+    "path": "/services/websites-and-shops",
+    "title": "Websites and online shops",
+    "description": "A website or online shop that says what you do, loads fast and works on a phone. Planned, written, designed and built by one team."
+  },
+  "service-systems": {
+    "path": "/services/erp-systems",
+    "title": "ERP systems on ERPNext and Frappe",
+    "description": "Sales, stock, finance, HR and production in one place. We set up ERPNext around how your team already works, then train them."
+  },
+  "service-pos": {
+    "path": "/services/point-of-sale",
+    "title": "Point of sale (POS) systems",
+    "description": "Sell at the counter while stock and accounts update with each sale. We set up the POS, link it to your system and train the staff."
+  },
+  "service-links": {
+    "path": "/services/integrations",
+    "title": "API integrations between your apps",
+    "description": "Your apps share data, so nobody types it twice. We link shops, payments, accounting, messaging and ERP systems through their APIs."
+  },
+  "service-booking": {
+    "path": "/services/booking-and-payments",
+    "title": "Online booking and payments",
+    "description": "Customers pick a time and pay online. You see both in one list. We build the booking page and link it to your calendar and accounts."
+  },
+  "service-ai": {
+    "path": "/services/ai-and-automation",
+    "title": "AI assistants and automation",
+    "description": "Assistants that answer, sort and draft, with a person in charge. We find the dull work in your day and automate it safely."
+  },
+  "service-data": {
+    "path": "/services/dashboards-and-reports",
+    "title": "Business dashboards and reports",
+    "description": "See the whole business on one page. We bring sales, stock and finance numbers together in dashboards that update by themselves."
+  },
+  "service-found": {
+    "path": "/services/search-and-ai-visibility",
+    "title": "SEO, AEO, GEO and Google Business Profile",
+    "description": "Be found on Google, in answer boxes and in AI chats. SEO, AEO, GEO, Google Business Profile, Analytics and Search Console by one team."
+  },
+  "service-brand": {
+    "path": "/services/brand-and-design",
+    "title": "Brand, logo and interface design",
+    "description": "A logo, colours and screens that people remember. Brand identity, interface design, print and social media templates."
+  },
+  "service-media": {
+    "path": "/services/photo-and-video",
+    "title": "Photography, video and copywriting",
+    "description": "Real pictures of your people, products and place. Photography, brand films, product photos and clear words for your website."
+  },
+  "service-sec": {
+    "path": "/services/cybersecurity",
+    "title": "Cybersecurity checks and training",
+    "description": "Close the easy doors before someone finds them. Security checks, safer sign-in, access rights, security testing and staff training."
+  },
+  "service-care": {
+    "path": "/services/care-plans",
+    "title": "Website and system care plans",
+    "description": "Someone to call after launch. Hosting, backups, updates, repairs and small changes for your website or business system."
+  },
+  "work": {
+    "path": "/work",
+    "title": "Our work: websites and business systems",
+    "description": "Websites and systems Vora has built for factories, schools, travel, waste collection and climate projects. See how each one works."
+  },
+  "work-brandables": {
+    "path": "/work/brandables",
+    "title": "Brandables: online shop and factory system",
+    "description": "An online shop for Brandables International, and the ERPNext system that runs the factory behind it, from enquiry to dispatch."
+  },
+  "work-pals": {
+    "path": "/work/pals-group",
+    "title": "Pals Group: three websites, one system",
+    "description": "Three businesses, three websites and one ERPNext system behind them. The travel website speaks 10 languages."
+  },
+  "work-matxchange": {
+    "path": "/work/matxchange",
+    "title": "MatXchange: waste collection platform",
+    "description": "A waste platform built for collectors first. See how MatXchange follows collection, routes and buyers in one place."
+  },
+  "work-dhow": {
+    "path": "/work/dhow-partners",
+    "title": "Dhow Partners: website and client workspace",
+    "description": "A website, membership plans and a client workspace for Dhow Partners, in one place."
+  },
+  "work-dunia": {
+    "path": "/work/dunia-endelevu",
+    "title": "Dunia Endelevu: climate learning website",
+    "description": "A website where children read, join and speak about climate. See what we built for Dunia Endelevu."
+  },
+  "work-alerts": {
+    "path": "/work/dunia-alerts",
+    "title": "Dunia Alerts: early weather warnings for schools",
+    "description": "A system that tells a school what to do before the weather turns, with a classroom screen and clear next steps."
+  },
+  "work-gallant": {
+    "path": "/work/gallant",
+    "title": "Gallant: website redesign",
+    "description": "A full website redesign for three companies that work as one. See what changed for Gallant."
+  },
+  "work-alana": {
+    "path": "/work/alana-chelangat",
+    "title": "Alana Chelangat: personal website",
+    "description": "A personal website for an author, speaker and podcaster, with one place to read, listen and send an invitation."
+  },
+  "contact": {
+    "path": "/book-a-call",
+    "title": "Book a free 30-minute call",
+    "description": "Tell Vora what takes too long. Choose what you need and when you can talk, and we reply within one working day."
+  },
+  "track": {
+    "path": "/track-a-project",
+    "title": "Track a project",
+    "description": "Enter the code from your proposal to see the stage, the last update and what comes next.",
+    "index": false
+  },
+  "invoices": {
+    "path": "/invoices",
+    "title": "Find an invoice",
+    "description": "Enter the number at the top of your invoice to see what it is for and if it is paid.",
+    "index": false
+  },
+  "privacy": {
+    "path": "/privacy",
+    "title": "Privacy policy",
+    "description": "What Vora Solutions collects, why, who else sees it, how long we keep it and how to have it corrected or deleted."
+  },
+  "cookies": {
+    "path": "/cookies",
+    "title": "Cookies",
+    "description": "This website uses no advertising cookies. We count visits only if you say yes, and you can change your mind at any time."
+  },
+  "terms": {
+    "path": "/terms",
+    "title": "Terms of use",
+    "description": "The terms for using the Vora Solutions website. You can read and share it freely. Only a signed proposal starts a project."
+  },
+  "client-terms": {
+    "path": "/client-terms",
+    "title": "Client terms",
+    "description": "How Vora Solutions works with clients: proposals, changes, payment, ownership, support and what happens if something goes wrong."
+  },
+  "accessibility": {
+    "path": "/accessibility",
+    "title": "Accessibility",
+    "description": "How Vora Solutions makes this website easy to use for everyone, what does not work yet and how to tell us about a problem."
+  },
+  "not-found": {
+    "path": "/404",
+    "title": "Page not found",
+    "description": "The link may be old, or it has a typing mistake.",
+    "index": false
+  }
+}

@@ -1,4 +1,4 @@
-import { PAGES, answerCookies, expect, go, test } from './helpers.mjs';
+import { PAGES, answerCookies, expect, go, leadsTo, test } from './helpers.mjs';
 
 test.beforeEach(async ({ page }) => {
   await answerCookies(page);
@@ -33,13 +33,13 @@ test('every link inside every page goes where it says', async ({ page }) => {
   let clicks = 0;
   for (const name of PAGES) {
     await go(page, name);
-    const links = page.locator('.page.on a[href^="#"]');
+    const links = page.locator('.page.on a[href^="/"]');
     for (let i = 0; i < (await links.count()); i++) {
       const link = links.nth(i);
       if (!(await link.isVisible())) continue;
-      const target = (await link.getAttribute('href')).slice(1);
+      const target = leadsTo(await link.getAttribute('href'));
       await link.click();
-      await expect(page.locator('.page.on'), `${name} → #${target}`).toHaveAttribute(
+      await expect(page.locator('.page.on'), `${name} → ${target}`).toHaveAttribute(
         'data-page',
         target,
       );
@@ -56,10 +56,10 @@ test('every header, menu and footer link works', async ({ page }) => {
   let clicks = 0;
   const small = page.viewportSize().width <= 820;
   for (const area of ['header', 'footer']) {
-    const links = page.locator(`${area} a[href^="#"]`);
+    const links = page.locator(`${area} a[href^="/"]`);
     for (let i = 0; i < (await links.count()); i++) {
       const link = links.nth(i);
-      const target = (await link.getAttribute('href')).slice(1);
+      const target = leadsTo(await link.getAttribute('href'));
       await go(page, target === 'work' ? 'about' : 'work');
       if (area === 'header' && !(await link.isVisible())) {
         if (small) await page.locator('#mb').click();
@@ -148,7 +148,7 @@ test('the back button returns to the same place', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => scrollTo(0, 900));
   await page.waitForTimeout(150);
-  await page.locator('.page.on a[href^="#service"]').first().click();
+  await page.locator('.page.on a[href^="/services/"]').first().click();
   await expect(page.locator('.page.on')).not.toHaveAttribute('data-page', 'home');
   const left = await page.evaluate(() => history.length);
   expect(left).toBeGreaterThan(1);
@@ -175,16 +175,28 @@ test('the cookie question can be answered, and stays answered', async ({ browser
 });
 
 test('no unfinished text and no prices are left', async ({ page }) => {
-  await page.goto('/');
-  const text = await page.evaluate(() => document.body.textContent);
-  expect(text).not.toMatch(/PLACEHOLDER|lorem ipsum|TODO|undefined|\bNaN\b/);
-  expect(text).not.toMatch(/KSh|US\$|From \$|Estimate my price/);
+  for (const name of PAGES) {
+    await go(page, name);
+    const text = await page.evaluate(() => document.body.textContent);
+    expect(text, name).not.toMatch(/PLACEHOLDER|lorem ipsum|TODO|undefined|\bNaN\b|\{\{/);
+    expect(text, name).not.toMatch(/KSh|US\$|From \$|Estimate my price/);
+  }
+});
+
+test('no section is used on two pages', async ({ page }) => {
+  const seen = {};
+  for (const name of PAGES) {
+    await go(page, name);
+    const titles = await page.locator('.page.on .hd').allTextContents();
+    for (const title of titles) (seen[title.trim()] ??= []).push(name);
+  }
+  expect(Object.entries(seen).filter(([, pages]) => pages.length > 1)).toEqual([]);
 });
 
 test('every service in the scrolling section can be read and clicked', async ({ page }) => {
   let clicks = 0;
-  for (const name of ['home', 'services', 'about']) {
-    await page.goto('/#' + name);
+  for (const name of ['home']) {
+    await go(page, name);
     const section = page.locator('.page.on .lps');
     const count = await section.locator('.lpi').count();
     const to = (step) =>
@@ -209,7 +221,7 @@ test('every service in the scrolling section can be read and clicked', async ({ 
       expect(fits, `${name}, step ${step}`).toBe(true);
       const links = item.locator('a');
       for (let i = 0; i < (await links.count()); i++) {
-        const target = (await links.nth(i).getAttribute('href')).slice(1);
+        const target = leadsTo(await links.nth(i).getAttribute('href'));
         await links.nth(i).click();
         await expect(page.locator('.page.on')).toHaveAttribute('data-page', target);
         clicks++;
@@ -224,5 +236,5 @@ test('every service in the scrolling section can be read and clicked', async ({ 
   console.log(`    ${clicks} services clicked`);
   const total = await page.locator('.lpi a').count();
   expect(clicks).toBe(total);
-  expect(total).toBeGreaterThan(210);
+  expect(total).toBeGreaterThan(70);
 });

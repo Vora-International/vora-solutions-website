@@ -10,9 +10,4 @@
 ## Needs building
 
 - [ ] Back end for project tracking and invoices
-- [ ] Analytics that starts only after a visitor agrees
-
-## Known limits
-
-- All 33 pages load as one document. On a very slow line (400 kbit/s) the text shows first and the buttons work later.
-- Search engines see one address, because pages use `#` links. Separate addresses need a move to a framework such as Next.js.
+- [ ] Google Analytics id and Search Console code in `src/site.config.json`

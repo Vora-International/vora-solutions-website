@@ -1,8 +1,11 @@
 // Opens every outside link once and reports the ones that fail.
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 
-const html = await readFile('dist/index.html', 'utf8');
-const urls = [...new Set([...html.matchAll(/href="(https:[^"]+)"/g)].map((m) => m[1]))].sort();
+const files = (await readdir('dist', { recursive: true })).filter((f) => f.endsWith('.html'));
+const html = (await Promise.all(files.map((f) => readFile(`dist/${f}`, 'utf8')))).join('\n');
+const urls = [
+  ...new Set([...html.matchAll(/<a\b[^>]*href="(https:[^"]+)"/g)].map((m) => m[1])),
+].sort();
 let failed = 0;
 for (const url of urls) {
   let result;

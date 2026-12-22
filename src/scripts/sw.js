@@ -1,6 +1,7 @@
 // Keeps the site working with a bad connection, or none.
 const CACHE = 'vora-__VERSION__';
 const SHELL = __SHELL__;
+const PAGES = __PAGES__;
 const IMAGES = __IMAGES__;
 
 self.addEventListener('install', (event) => {
@@ -23,11 +24,11 @@ self.addEventListener('activate', (event) => {
 
 // The page asks for this once it is idle, and never on a data-saving connection.
 self.addEventListener('message', (event) => {
-  if (event.data !== 'save-pictures') return;
+  if (event.data !== 'save-site') return;
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE);
-      for (const url of IMAGES) {
+      for (const url of [...PAGES, ...IMAGES]) {
         if (!(await cache.match(url))) await cache.add(url).catch(() => {});
       }
     })(),
@@ -37,14 +38,15 @@ self.addEventListener('message', (event) => {
 const fresh = async (request) => {
   const cache = await caches.open(CACHE);
   const network = fetch(request).then((response) => {
-    if (response.ok && new URL(request.url).pathname === '/') cache.put('/', response.clone());
+    if (response.ok) cache.put(new URL(request.url).pathname, response.clone());
     return response;
   });
   const slow = new Promise((_, reject) => setTimeout(reject, 4000));
   try {
     return await Promise.race([network, slow]);
   } catch {
-    return (await cache.match('/')) || network;
+    const { pathname } = new URL(request.url);
+    return (await cache.match(pathname)) || (await cache.match('/404')) || network;
   }
 };
 
