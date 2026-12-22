@@ -161,11 +161,6 @@
     "title": "Accessibility",
     "description": "How Vora International makes this website easy to use for everyone, what does not work yet and how to tell us about a problem."
   },
-  "brand": {
-    "path": "/brand",
-    "title": "Brand kit: logos, colours and fonts",
-    "description": "Download the Vora International logo as SVG or PNG, copy the brand colours, get the font and read the four rules for using them."
-  },
   "not-found": {
     "path": "/404",
     "title": "Page not found",

@@ -33,7 +33,7 @@ test('every link inside every page goes where it says', async ({ page }) => {
   let clicks = 0;
   for (const name of PAGES) {
     await go(page, name);
-    const links = page.locator('.page.on a[href^="/"]:not([download])');
+    const links = page.locator('.page.on a[href^="/"]');
     for (let i = 0; i < (await links.count()); i++) {
       const link = links.nth(i);
       if (!(await link.isVisible())) continue;
@@ -235,4 +235,15 @@ test('every service in the scrolling section can be read and clicked', async ({ 
   const total = await page.locator('.lpi a').count();
   expect(clicks).toBe(total);
   expect(total).toBeGreaterThan(70);
+});
+
+test('the footer brand kit link opens Brandfetch in a new tab', async ({ page, context }) => {
+  await context.route(/^https:\/\//, (route) =>
+    route.fulfill({ contentType: 'text/html', body: 'outside' }),
+  );
+  await page.goto('/');
+  const link = page.locator('footer').getByRole('link', { name: 'Brand kit' });
+  const [tab] = await Promise.all([context.waitForEvent('page'), link.click()]);
+  await tab.waitForLoadState();
+  expect(tab.url()).toBe('https://brandfetch.com/vorainternational.com');
 });

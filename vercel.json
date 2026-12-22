@@ -2,6 +2,13 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/brand",
+      "destination": "https://brandfetch.com/vorainternational.com",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

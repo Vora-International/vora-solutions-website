@@ -28,7 +28,7 @@ Open <http://localhost:4173>. After an edit, stop the server and run `npm start`
 ## What is inside
 
 - **Plain HTML, CSS and JavaScript.** No framework. A short build script joins the parts and makes them small.
-- **A real address for each of the 34 pages.** Every page has its own title, description and structured data.
+- **A real address for each of the 33 pages.** Every page has its own title, description and structured data.
 - **Ready for search and AI tools.** The build writes the sitemap, the robots file and `llms.txt`.
 - **Works offline.** After one full visit, every page and picture opens without a connection.
 - **Works without JavaScript.** The pages can still be read.

@@ -78,14 +78,11 @@ for (const [name, page] of Object.entries(pages)) {
 }
 
 // Stop the build when a link or picture points at nothing, or two pages share a title.
-const downloads = (await readdir('public/brand')).map((file) => `/brand/${file}`);
-const known = new Set([...Object.values(paths), ...downloads]);
+const known = new Set(Object.values(paths));
 const problems = [];
 for (const [file, html] of Object.entries(out)) {
   for (const [, link] of html.matchAll(/<a\b[^>]*href="(\/[^"#?]*)/g))
     if (!known.has(link)) problems.push(`${file}: link to missing page ${link}`);
-  for (const [, logo] of html.matchAll(/src="(\/brand\/[^"]+)"/g))
-    if (!downloads.includes(logo)) problems.push(`${file}: missing logo ${logo}`);
   for (const [, image] of html.matchAll(/src="\/img\/([^"]+)"/g))
     if (!images.has(image)) problems.push(`${file}: missing picture ${image}`);
 }
