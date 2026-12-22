@@ -15,7 +15,8 @@ for (const url of urls) {
       signal: AbortSignal.timeout(20000),
     });
     result = response.status;
-    if (!response.ok) failed++;
+    // 403 and 429 mean the site is up but turns robots away. People can still open it.
+    if (!response.ok && ![403, 429].includes(response.status)) failed++;
   } catch (error) {
     result = error.cause?.code || error.name;
     failed++;
