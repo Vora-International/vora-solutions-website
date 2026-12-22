@@ -109,6 +109,9 @@ test('every button on every page does something', async ({ page }) => {
         dead.push(
           `${name}: ${(await button.innerText()) || (await button.getAttribute('aria-label'))}`,
         );
+      // A closed list hides the buttons inside it, so open it again.
+      const shut = await button.evaluate((e) => e.matches('.lgb summary') && !e.parentElement.open);
+      if (shut) await button.click();
       if (await page.locator('dialog[open]').count()) {
         await page.locator('dialog[open] button').first().click();
         await expect(page.locator('dialog[open]')).toHaveCount(0);
