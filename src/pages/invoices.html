@@ -1,0 +1,79 @@
+<div class="page" data-page="invoices" data-title="Invoices">
+  <section class="w ph1">
+    <h1>Find an invoice.</h1>
+    <p class="lead">
+      Enter the number at the top of your invoice to see what it is for and if it is paid.
+    </p>
+  </section>
+  <section class="w tz">
+    <form id="vf">
+      <label for="vc">Invoice number</label>
+      <div class="ti2">
+        <input
+          id="vc"
+          name="vc"
+          placeholder="INV-0000"
+          autocomplete="off"
+          maxlength="40"
+          aria-describedby="ve"
+        /><button class="b p">Show invoice</button>
+      </div>
+      <p id="ve" role="alert"></p>
+      <p class="g">
+        No number yet? <button type="button" class="lk1" id="vs">See a sample invoice</button>
+      </p>
+    </form>
+    <div class="trk" id="vr" hidden tabindex="-1">
+      <div class="th">
+        <div>
+          <p class="g">Sample invoice INV-0001</p>
+          <h2>Online shop for a bakery</h2>
+        </div>
+        <p class="tg2">Paid</p>
+      </div>
+      <div class="tb">
+        <div>
+          <h3>What it is for</h3>
+          <p>First half of the project, due before the build starts.</p>
+        </div>
+        <div>
+          <h3>What comes next</h3>
+          <p>The second half is due on launch.</p>
+        </div>
+        <div>
+          <h3>Need a copy?</h3>
+          <p>
+            <a href="mailto:hello@vorainternational.com?subject=Copy%20of%20an%20invoice"
+              >Ask for the PDF by email</a
+            >
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="w s ivh">
+    <h2 class="hd">How invoices work</h2>
+    <div class="tb">
+      <div>
+        <h3>You see it first</h3>
+        <p>The proposal says what you pay and when. An invoice never comes as a surprise.</p>
+      </div>
+      <div>
+        <h3>Check who sent it</h3>
+        <p>
+          Our invoices come from an address that ends in vorainternational.com. If the bank details
+          have changed, call us before you pay.
+        </p>
+      </div>
+      <div>
+        <h3>Something looks wrong?</h3>
+        <p>
+          Write to
+          <a href="mailto:hello@vorainternational.com?subject=Question%20about%20an%20invoice"
+            >hello@vorainternational.com</a
+          >. We answer within one working day.
+        </p>
+      </div>
+    </div>
+  </section>
+</div>

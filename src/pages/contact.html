@@ -1,0 +1,136 @@
+<div class="page" data-page="contact" data-title="Book a call">
+  <section class="w ko">
+    <h1 id="sn" aria-live="polite"></h1>
+    <form id="fm" novalidate>
+      <fieldset>
+        <legend>Who are you?</legend>
+        <div class="ch">
+          <label
+            ><input type="radio" name="who" id="w1" value="a company" checked /><span
+              >Company</span
+            ></label
+          ><label
+            ><input type="radio" name="who" id="w2" value="a school" /><span>School</span></label
+          ><label
+            ><input type="radio" name="who" id="w3" value="a non-profit" /><span
+              >Non-profit</span
+            ></label
+          >
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>What do you need?</legend>
+        <div class="ch">
+          <label
+            ><input type="checkbox" name="need" id="n1" value="a website" checked /><span
+              >Website</span
+            ></label
+          ><label
+            ><input type="checkbox" name="need" id="n2" value="an ERP system" /><span
+              >ERP system</span
+            ></label
+          ><label
+            ><input type="checkbox" name="need" id="n5" value="a point of sale" /><span
+              >Point of sale</span
+            ></label
+          ><label
+            ><input type="checkbox" name="need" id="n6" value="integrations" /><span
+              >Integrations</span
+            ></label
+          ><label
+            ><input type="checkbox" name="need" id="n3" value="booking and payments" /><span
+              >Booking and payments</span
+            ></label
+          ><label
+            ><input type="checkbox" name="need" id="n4" value="something else" /><span
+              >Something else</span
+            ></label
+          >
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>When can we call you?</legend>
+        <div class="ch">
+          <label
+            ><input type="radio" name="bud" id="b1" value="in the morning" /><span
+              >Morning</span
+            ></label
+          ><label
+            ><input type="radio" name="bud" id="b2" value="in the afternoon" /><span
+              >Afternoon</span
+            ></label
+          ><label
+            ><input type="radio" name="bud" id="b4" value="" checked /><span>Any time</span></label
+          >
+        </div>
+      </fieldset>
+      <label class="fd" for="nm"
+        >Name<input
+          id="nm"
+          name="nm"
+          autocomplete="name"
+          maxlength="100"
+          aria-describedby="e1" /><span class="er" id="e1"></span
+      ></label>
+      <label class="fd" for="em"
+        >Email<input
+          id="em"
+          name="em"
+          type="email"
+          autocomplete="email"
+          maxlength="200"
+          aria-describedby="e2" /><span class="er" id="e2"></span
+      ></label>
+      <label class="fd" for="ph"
+        >Phone or WhatsApp (optional)<input
+          id="ph"
+          name="ph"
+          type="tel"
+          autocomplete="tel"
+          maxlength="40"
+      /></label>
+      <label class="fd" for="dy1"
+        >Best day (optional)<input id="dy1" name="dy1" type="date" aria-describedby="e3" /><span
+          class="er"
+          id="e3"
+        ></span
+      ></label>
+      <label class="fd" for="co"
+        >Company or organisation (optional)<input
+          id="co"
+          name="co"
+          autocomplete="organization"
+          maxlength="120"
+      /></label>
+      <label class="fd" for="ms"
+        >What slows you down today?<textarea id="ms" name="ms" rows="2" maxlength="1200"></textarea>
+      </label>
+      <div class="se">
+        <p class="g" id="ok" aria-live="polite" style="max-width: 20em">
+          The call is free. We confirm the time within one working day.
+        </p>
+        <button class="b p" type="submit">Book my call</button>
+      </div>
+      <div class="bkd" id="bd" hidden tabindex="-1">
+        <h2>One last step: press send</h2>
+        <p>
+          Your email app should now show this message. Press send there and the call is requested.
+          We confirm the time by email.
+        </p>
+        <pre id="bt"></pre>
+        <div class="cta">
+          <a class="b" id="bm" href="mailto:hello@vorainternational.com">Open my email app</a
+          ><button class="b" id="bc" type="button">Copy the message</button>
+        </div>
+        <p class="g" id="bs" role="status"></p>
+      </div>
+    </form>
+    <div class="ot">
+      <p>
+        <span class="g">Email</span><br /><a href="mailto:hello@vorainternational.com"
+          >hello@vorainternational.com</a
+        >
+      </p>
+    </div>
+  </section>
+</div>
