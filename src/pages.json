@@ -1,7 +1,7 @@
 {
   "home": {
     "path": "/",
-    "title": "Vora Solutions: websites, ERP, POS and integrations",
+    "title": "Vora International: websites, ERP, POS and integrations",
     "description": "Vora builds websites, ERP systems, points of sale and the links between them. One team, from the first call to long after launch."
   },
   "about": {
@@ -139,7 +139,7 @@
   "privacy": {
     "path": "/privacy",
     "title": "Privacy policy",
-    "description": "What Vora Solutions collects, why, who else sees it, how long we keep it and how to have it corrected or deleted."
+    "description": "What Vora International collects, why, who else sees it, how long we keep it and how to have it corrected or deleted."
   },
   "cookies": {
     "path": "/cookies",
@@ -149,17 +149,17 @@
   "terms": {
     "path": "/terms",
     "title": "Terms of use",
-    "description": "The terms for using the Vora Solutions website. You can read and share it freely. Only a signed proposal starts a project."
+    "description": "The terms for using the Vora International website. You can read and share it freely. Only a signed proposal starts a project."
   },
   "client-terms": {
     "path": "/client-terms",
     "title": "Client terms",
-    "description": "How Vora Solutions works with clients: proposals, changes, payment, ownership, support and what happens if something goes wrong."
+    "description": "How Vora International works with clients: proposals, changes, payment, ownership, support and what happens if something goes wrong."
   },
   "accessibility": {
     "path": "/accessibility",
     "title": "Accessibility",
-    "description": "How Vora Solutions makes this website easy to use for everyone, what does not work yet and how to tell us about a problem."
+    "description": "How Vora International makes this website easy to use for everyone, what does not work yet and how to tell us about a problem."
   },
   "not-found": {
     "path": "/404",

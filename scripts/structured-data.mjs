@@ -29,6 +29,7 @@ export const structuredData = ({ name, page, pages, site, html }) => {
         '@type': 'Organization',
         ...company,
         name: site.name,
+        alternateName: 'Vora',
         url: `${site.url}/`,
         email: site.email,
         logo: `${site.url}/apple-touch-icon.png`,

@@ -2,7 +2,7 @@
 
 <img src="public/favicon.svg" width="56" alt="" />
 
-# Vora Solutions website
+# Vora International website
 
 Websites, ERP, POS and everything between them.
 
@@ -108,4 +108,4 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Report security problems as descr
 
 ## Licence
 
-The code and content belong to Vora Solutions. See [LICENSE](LICENSE). Fonts, photos and logos keep their own terms, listed in [docs/credits.md](docs/credits.md).
+The code and content belong to Vora International. See [LICENSE](LICENSE). Fonts, photos and logos keep their own terms, listed in [docs/credits.md](docs/credits.md).
