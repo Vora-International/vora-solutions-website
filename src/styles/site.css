@@ -3908,7 +3908,7 @@ a.adr:hover {
   list-style: none;
   margin: 0;
   padding: 8px 0;
-  animation: lgo 48s linear infinite;
+  animation: lgo 85s linear infinite;
 }
 @keyframes lgo {
   to {
