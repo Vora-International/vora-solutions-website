@@ -76,3 +76,24 @@ test('the footer icons and the facts for Google name the same profiles', async (
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
   }
 });
+
+test('each service can be picked, shows its tools and leads to its page', async ({ page }) => {
+  await go(page, 'services');
+  const services = page.locator('.sx');
+  await expect(services).toHaveCount(12);
+  for (let i = 11; i >= 0; i--) {
+    const service = services.nth(i);
+    const button = service.getByRole('button');
+    // The first one is open from the start.
+    if ((await button.getAttribute('aria-expanded')) === 'false') await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('.sx.on')).toHaveCount(1);
+    await expect(button).toBeInViewport();
+    expect(await service.locator('.tus li').count()).toBeGreaterThan(0);
+    await expect(service).toContainText('We use these tools, and many more.');
+    const link = service.getByRole('link');
+    await link.click();
+    await expect(page).toHaveURL(/\/services\/./);
+    await go(page, 'services');
+  }
+});

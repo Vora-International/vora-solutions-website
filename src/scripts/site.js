@@ -447,40 +447,6 @@ if (matchMedia('(hover:none)').matches && !calm.matches) {
   };
 }
 
-{
-  const m = $('mm'),
-    b = $('svb'),
-    set = (o) => {
-      m.classList.toggle('on', o);
-      b.setAttribute('aria-expanded', o);
-    };
-  let t;
-  b.onclick = () => set(!m.classList.contains('on'));
-  if (matchMedia('(hover:hover)').matches) {
-    m.onmouseenter = () => {
-      clearTimeout(t);
-      if (innerWidth > 820) set(true);
-    };
-    m.onmouseleave = () => {
-      t = setTimeout(() => set(false), 180);
-    };
-  }
-  b.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse' && innerWidth > 820 && m.classList.contains('on'))
-      b.onclick = () => {
-        b.onclick = () => set(!m.classList.contains('on'));
-      };
-  });
-  addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && m.classList.contains('on')) {
-      set(false);
-      b.focus();
-    }
-  });
-  m.addEventListener('focusout', (e) => {
-    if (!m.contains(e.relatedTarget) && innerWidth > 820) set(false);
-  });
-}
 // letters appear one by one behind a cursor. The space is already there, so nothing jumps
 const sleep = (t) => new Promise((r) => setTimeout(r, t)),
   letters = async (el, live, total) => {
@@ -750,6 +716,40 @@ const tagId = document.documentElement.dataset.ga,
 addEventListener('click', (e) => {
   if (e.target.closest('a[href*="calendly.com"]')) window.gtag?.('event', 'generate_lead');
 });
+// services page: pick a service and its panel opens
+{
+  const x = $('svx'),
+    L = all('.sx', x),
+    wide = matchMedia('(min-width:900px)');
+  let t;
+  const pick = (e, shut) => {
+    const on = e.classList.contains('on'),
+      b = e.querySelector('button'),
+      y = b.getBoundingClientRect().top;
+    if (on && !shut) return;
+    L.forEach((o) => {
+      const q = o === e && !on;
+      o.classList.toggle('on', q);
+      o.classList.toggle('go', q);
+      o.querySelector('button').setAttribute('aria-expanded', q);
+    });
+    if (!wide.matches) scrollBy({ top: b.getBoundingClientRect().top - y, behavior: 'instant' });
+  };
+  L.forEach((e) => {
+    const b = e.querySelector('button');
+    b.onclick = () =>
+      wide.matches && e.classList.contains('on')
+        ? e.querySelector('a').click()
+        : pick(e, !wide.matches);
+    b.onpointerenter = (v) => {
+      if (v.pointerType === 'mouse' && wide.matches) t = setTimeout(() => pick(e), 90);
+    };
+    b.onpointerleave = () => clearTimeout(t);
+  });
+  wide.addEventListener('change', () => {
+    if (wide.matches && L[0] && !L.some((e) => e.classList.contains('on'))) pick(L[0]);
+  });
+}
 $('yr').textContent = new Date().getFullYear();
 const hz = $('hz');
 if (!calm.matches && matchMedia('(hover:hover)').matches)

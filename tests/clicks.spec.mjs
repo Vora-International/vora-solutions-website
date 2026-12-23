@@ -63,7 +63,6 @@ test('every header, menu and footer link works', async ({ page }) => {
       await go(page, target === 'work' ? 'about' : 'work');
       if (area === 'header' && !(await link.isVisible())) {
         if (small) await page.locator('#mb').click();
-        if (!(await link.isVisible())) await page.locator('#svb').click();
       }
       if (area === 'header' && !(await link.isVisible())) {
         await page.keyboard.press('Escape');
@@ -77,7 +76,7 @@ test('every header, menu and footer link works', async ({ page }) => {
     }
   }
   console.log(`    ${clicks} links clicked`);
-  expect(clicks).toBeGreaterThan(20);
+  expect(clicks).toBeGreaterThan(10);
 });
 
 test('every button on every page does something', async ({ page }) => {
@@ -109,6 +108,8 @@ test('every button on every page does something', async ({ page }) => {
         dead.push(
           `${name}: ${(await button.innerText()) || (await button.getAttribute('aria-label'))}`,
         );
+      // Pressing the open service leads to its page.
+      if (!(await page.locator(`.page.on[data-page="${name}"]`).count())) await go(page, name);
       // A closed list hides the buttons inside it, so open it again.
       const shut = await button.evaluate((e) => e.matches('.lgb summary') && !e.parentElement.open);
       if (shut) await button.click();

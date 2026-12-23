@@ -78,17 +78,6 @@ test('the scrolling section lands sharp, forwards and backwards', async ({ page 
   }
 });
 
-test('the services menu stays open under the mouse', async ({ page, isMobile }) => {
-  test.skip(isMobile || page.viewportSize().width <= 820, 'mouse only');
-  await page.goto('/');
-  await page.evaluate(() => scrollTo(0, 1500));
-  await page.locator('#svb').click();
-  await page.waitForTimeout(900);
-  await expect(page.locator('#mmp')).toBeVisible();
-  await page.locator('#mmp a').nth(4).click();
-  await expect(page.locator('.page.on')).toHaveAttribute('data-page', 'service-booking');
-});
-
 test('the headline is selected, then typed letter by letter', async ({ page }) => {
   await page.goto('/');
   const first = await page.locator('#r1').textContent();
@@ -320,9 +309,8 @@ test('movement is smooth', async ({ page }) => {
   expect(slow).toBeLessThan(15);
 });
 
-test('the menu works by touch, mouse and keyboard', async ({ page }) => {
+test('the menu opens on small screens, and Services goes to its page', async ({ page }) => {
   await page.goto('/');
-  const services = page.locator('#svb');
   if (page.viewportSize().width <= 820) {
     await page.locator('#mb').click();
     await expect(page.locator('#nav')).toBeVisible();
@@ -330,12 +318,8 @@ test('the menu works by touch, mouse and keyboard', async ({ page }) => {
     await expect(page.locator('#nav')).toBeHidden();
     await page.locator('#mb').click();
   }
-  await services.focus();
-  await page.keyboard.press('Enter');
-  await expect(services).toHaveAttribute('aria-expanded', 'true');
-  await page.keyboard.press('Escape');
-  await expect(services).toHaveAttribute('aria-expanded', 'false');
-  await go(page, 'about');
+  await page.locator('#nav').getByRole('link', { name: 'Services' }).click();
+  await expect(page.locator('.page.on')).toHaveAttribute('data-page', 'services');
 });
 
 test('a keyboard alone can open the calendar', async ({ page }) => {
