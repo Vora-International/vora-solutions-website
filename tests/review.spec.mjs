@@ -20,35 +20,6 @@ test('every Enlarge button opens its own picture with its own words', async ({ p
   }
 });
 
-test('the services scroll never shows an empty screen', async ({ page }) => {
-  await go(page, 'home');
-  for (const step of [40, 140, 400]) {
-    const empty = await page.evaluate(async (step) => {
-      const box = document.querySelector('.lps');
-      const start = box.getBoundingClientRect().top + scrollY;
-      const end = start + box.offsetHeight - innerHeight;
-      const frame = () => new Promise((done) => requestAnimationFrame(done));
-      let empty = 0;
-      for (let y = start; y <= end; y += step) {
-        scrollTo({ top: y, behavior: 'instant' });
-        await frame();
-        await frame();
-        const seen = [...box.querySelectorAll('.lpi')].some((panel) => {
-          const style = (e) => getComputedStyle(e);
-          return (
-            style(panel).visibility === 'visible' &&
-            +style(panel.querySelector('.lin')).opacity > 0.9 &&
-            [...panel.querySelectorAll('.lin b')].every((b) => +style(b).opacity > 0.2)
-          );
-        });
-        if (!seen) empty++;
-      }
-      return empty;
-    }, step);
-    expect(empty, `${step} pixels at a time`).toBe(0);
-  }
-});
-
 test('contact is easy to find, and pages with samples only are not linked', async ({
   page,
   isMobile,

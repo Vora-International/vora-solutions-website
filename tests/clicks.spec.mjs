@@ -195,48 +195,17 @@ test('no section is used on two pages', async ({ page }) => {
   expect(Object.entries(seen).filter(([, pages]) => pages.length > 1)).toEqual([]);
 });
 
-test('every service in the scrolling section can be read and clicked', async ({ page }) => {
-  let clicks = 0;
-  for (const name of ['home']) {
-    await go(page, name);
-    const section = page.locator('.page.on .lps');
-    const count = await section.locator('.lpi').count();
-    const to = (step) =>
-      section.evaluate(
-        (e, [k, n]) => {
-          const top = e.getBoundingClientRect().top + scrollY;
-          scrollTo(0, top + ((e.offsetHeight - innerHeight) * k) / (n - 1));
-        },
-        [step, count],
-      );
-    for (let step = 0; step < count; step++) {
-      await to(step);
-      const item = section.locator('.lpi').nth(step);
-      await expect(item).toHaveClass(/\bon\b/);
-      await expect(section.locator('.lpi.on')).toHaveCount(1);
-      const fits = await item.evaluate((e) => {
-        const card = e.parentElement.getBoundingClientRect();
-        const first = e.querySelector('h3').getBoundingClientRect();
-        const last = e.querySelector('p').getBoundingClientRect();
-        return first.top >= card.top && last.bottom <= card.bottom && first.left >= card.left;
-      });
-      expect(fits, `${name}, step ${step}`).toBe(true);
-      const links = item.locator('a');
-      for (let i = 0; i < (await links.count()); i++) {
-        const target = leadsTo(await links.nth(i).getAttribute('href'));
-        await links.nth(i).click();
-        await expect(page.locator('.page.on')).toHaveAttribute('data-page', target);
-        clicks++;
-        await go(page, name);
-        await to(step);
-        await expect(item).toHaveClass(/\bon\b/);
-      }
-    }
+test('every problem and every step of the story leads to its service', async ({ page }) => {
+  await go(page, 'home');
+  const links = page.locator('.opl a, .ocap a');
+  const addresses = await links.evaluateAll((all) => all.map((e) => e.getAttribute('href')));
+  expect(new Set(addresses).size).toBe(12);
+  for (const address of addresses) {
+    await page.locator(`.opl a[href="${address}"], .ocap a[href="${address}"]`).focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`${address}$`));
+    await go(page, 'home');
   }
-  console.log(`    ${clicks} services clicked`);
-  const total = await page.locator('.lpi a').count();
-  expect(clicks).toBe(total);
-  expect(total).toBeGreaterThan(70);
 });
 
 test('the footer brand kit link opens Brandfetch in a new tab', async ({ page, context }) => {

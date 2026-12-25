@@ -12,74 +12,98 @@ const visibleCalls = (page) =>
       }).length,
   );
 
-test('the headline shows eight messages, each with its own changing logos', async ({ page }) => {
+test('the headline shows four messages, and each lights up its own paper', async ({ page }) => {
   await page.goto('/');
   const seen = new Map();
-  const bad = [];
-  const end = Date.now() + 85_000;
-  while (Date.now() < end && (seen.size < 8 || [...seen.values()].some((s) => s.size < 3))) {
-    const now = await page.evaluate(() => {
-      const text = (id) =>
-        [...document.querySelectorAll(`#${id} .ro:not(.out)`)].map((e) => e.textContent);
-      const shape = (css) => document.querySelector(css).getAttribute('d');
-      return {
-        a: text('r1'),
-        b: text('r2'),
-        tile: shape('.ap.act path'),
-        chip: shape('#rc .ro:not(.out) path'),
-        busy: !!document.querySelector('#rt .sel, #rt .cur, #rt .gone'),
-        wide: document.documentElement.scrollWidth > innerWidth,
-      };
-    });
-    if (now.a.length !== 1 || now.b.length !== 1 || now.tile !== now.chip || now.wide)
-      bad.push({ ...now, tile: now.tile.slice(0, 12), chip: now.chip.slice(0, 12) });
-    if (now.busy) continue;
-    const line = `Stop ${now.a[0]} Get ${now.b[0]}`;
-    if (!seen.has(line)) seen.set(line, new Set());
-    seen.get(line).add(now.chip);
+  const end = Date.now() + 50_000;
+  while (Date.now() < end && seen.size < 4) {
+    const now = await page.evaluate(() => ({
+      a: document.querySelector('#r1').textContent,
+      b: document.querySelector('#r2').textContent,
+      paper: [...document.querySelectorAll('.osp.act')].map((e) => e.dataset.i).join(),
+      busy: !!document.querySelector('#rt .sel, #rt .cur, #rt .gone, #rt .out'),
+      wide: document.documentElement.scrollWidth > innerWidth,
+    }));
+    expect(now.wide).toBe(false);
+    if (!now.busy) seen.set(`Stop ${now.a} Get ${now.b}`, now.paper);
     await page.waitForTimeout(150);
   }
-  for (const [line, logos] of seen) console.log(`    ${line} (${logos.size} logos)`);
-  expect(bad).toEqual([]);
-  expect(seen.size).toBe(8);
-  expect(Math.min(...[...seen.values()].map((s) => s.size))).toBe(3);
+  expect(seen.size).toBe(4);
+  expect(new Set(seen.values()).size).toBe(4);
 });
 
-test('the scrolling section lands sharp, forwards and backwards', async ({ page }) => {
+const toMoment = (page, k) =>
+  page.evaluate((k) => {
+    const box = document.getElementById('hz');
+    const top = box.getBoundingClientRect().top + scrollY;
+    scrollTo({ top: top + ((box.offsetHeight - innerHeight) / 6.2) * k, behavior: 'instant' });
+  }, k);
+
+test('the order story lands complete at each moment, forwards and backwards', async ({ page }) => {
   await page.goto('/');
-  const section = page.locator('.page.on .lps');
-  const to = (k) =>
-    section.evaluate((e, step) => {
-      const top = e.getBoundingClientRect().top + scrollY;
-      scrollTo(0, top + ((e.offsetHeight - innerHeight) * step) / 11);
-    }, k);
-  for (const step of [0, 1, 5, 11, 3, 0]) {
-    await to(step);
-    const heading = section.locator('.lpi').nth(step).locator('h3');
-    await expect
-      .poll(() => section.locator('.typing, .wait, .out, .caw, .lpi.unc').count())
-      .toBe(0);
-    const [label, text, hidden] = await heading.evaluate((e) => [
-      e.getAttribute('aria-label'),
-      e.querySelector('.lin').textContent.replace(/\s+/g, ' ').trim(),
-      [...e.querySelectorAll('b')].filter((b) => getComputedStyle(b).opacity !== '1').length,
-    ]);
-    expect(text).toBe(label);
-    expect(hidden).toBe(0);
+  for (const step of [1.2, 2.2, 3.2, 4.2, 5.2, 6.2, 3.2, 1.2]) {
+    await toMoment(page, step);
+    const now = page.locator('.ocap').nth(Math.floor(step) - 1);
+    await expect(now).toHaveClass(/\bon\b/);
+    await expect(page.locator('.ocap.on')).toHaveCount(1);
     await expect
       .poll(() =>
-        section
-          .locator('.lpi')
-          .evaluateAll(
-            (all) => all.filter((e) => e.checkVisibility({ visibilityProperty: true })).length,
-          ),
+        now.evaluate(
+          (e) =>
+            [...e.querySelectorAll('.otx b, .otx p, .otx a')].filter(
+              (b) => getComputedStyle(b).opacity !== '1',
+            ).length,
+        ),
       )
-      .toBe(1);
+      .toBe(0);
+    const fits = await now.locator('.otx').evaluate((e) => {
+      const box = e.getBoundingClientRect();
+      return box.top >= 78 && box.left >= 0 && box.right <= innerWidth && box.bottom < innerHeight;
+    });
+    expect(fits, `moment ${step}`).toBe(true);
+  }
+});
+
+test('the stage is never empty while the story plays', async ({ page }) => {
+  await page.goto('/');
+  for (let k = 0; k <= 6.2; k += 0.13) {
+    await toMoment(page, k);
+    await page.waitForTimeout(140);
+    const seen = await page.evaluate(() => {
+      const strong = (e) => {
+        const css = getComputedStyle(e);
+        return css.visibility === 'visible' && +css.opacity > 0.25;
+      };
+      return [...document.querySelectorAll('#hc, .osp, .oph')].some(strong);
+    });
+    expect(seen, `at ${k.toFixed(2)}`).toBe(true);
+  }
+});
+
+test('the photo never covers the words beside it', async ({ page }) => {
+  await page.goto('/');
+  for (const [step, name] of [
+    [1.2, 'web'],
+    [2.2, 'file'],
+    [3.2, 'bell'],
+    [4.2, 'till'],
+    [5.2, 'stack'],
+    [6.2, 'cable'],
+  ]) {
+    await toMoment(page, step);
+    await page.waitForTimeout(1500);
+    const hit = await page.evaluate((name) => {
+      const a = document.querySelector('.ocap.on .otx').getBoundingClientRect();
+      const b = document.querySelector(`[data-p="${name}"]`).getBoundingClientRect();
+      return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    }, name);
+    expect(hit, `${name} at ${step}`).toBe(false);
   }
 });
 
 test('the headline is selected, then typed letter by letter', async ({ page }) => {
   await page.goto('/');
+  await expect(page.locator('#rt .twd')).toHaveCount(0);
   const first = await page.locator('#r1').textContent();
   // Watched inside the page from the start, because typing is faster than a slow machine can ask.
   await page.evaluate(() => {
@@ -98,33 +122,6 @@ test('the headline is selected, then typed letter by letter', async ({ page }) =
   expect(await page.locator('#r1').textContent()).not.toBe(first);
 });
 
-test('each kind of work has its own effect', async ({ page }) => {
-  await page.goto('/');
-  const section = page.locator('.page.on .lps');
-  const to = (k) =>
-    section.evaluate((e, step) => {
-      const top = e.getBoundingClientRect().top + scrollY;
-      scrollTo(0, top + ((e.offsetHeight - innerHeight) * step) / 11);
-    }, k);
-  await to(8);
-  const security = section.locator('.lpi').nth(8);
-  await expect(security).toHaveClass(/unc/);
-  await expect(security).not.toHaveClass(/unc/);
-  for (const [step, part] of [
-    [0, '.brw'],
-    [7, '.vf'],
-    [6, '.bx'],
-  ]) {
-    await to(step);
-    const frame = section.locator('.lpi').nth(step).locator(part);
-    await expect.poll(() => frame.evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
-    await page.waitForTimeout(1000);
-    const box = await frame.boundingBox();
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
-  }
-});
-
 test('page headings are typed once and end complete, without moving the page', async ({ page }) => {
   await page.goto('/');
   for (const name of ['services', 'about', 'work', 'invoices']) {
@@ -140,24 +137,25 @@ test('page headings are typed once and end complete, without moving the page', a
   }
 });
 
-test('logos never touch the headline or the buttons', async ({ page }) => {
+test('papers never touch the headline or the buttons', async ({ page }) => {
   await page.goto('/');
-  for (let i = 0; i < 9; i++) {
-    const hits = await page.evaluate(() => {
-      const box = (e) => e.getBoundingClientRect();
-      const text = [...document.querySelectorAll('#rt, .hq p, .hq .cta > *')].map(box);
-      return [...document.querySelectorAll('.ap')]
-        .filter((e) => e.checkVisibility())
-        .map(box)
-        .filter((a) =>
-          text.some(
-            (b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top,
-          ),
-        ).length;
-    });
-    expect(hits).toBe(0);
-    await page.waitForTimeout(1000);
-  }
+  await page.waitForTimeout(600);
+  const hits = await page.evaluate(() => {
+    const box = (e) => e.getBoundingClientRect();
+    const text = [...document.querySelectorAll('#rt, #hc > p, #hc .cta > *')].map(box);
+    return [...document.querySelectorAll('.osp')]
+      .map(box)
+      .filter((a) =>
+        text.some(
+          (b) =>
+            a.left < b.right - 6 &&
+            a.right > b.left + 6 &&
+            a.top < b.bottom - 6 &&
+            a.bottom > b.top + 6,
+        ),
+      ).length;
+  });
+  expect(hits).toBe(0);
 });
 
 test('only one call button is on screen at a time', async ({ page }) => {
@@ -253,7 +251,7 @@ test('the header fits at every width', async ({ page, isMobile }) => {
 
 test('the call button plays: badge, plus, person, "Let’s talk"', async ({ page, isMobile }) => {
   await page.goto('/');
-  const button = page.locator('.hq .bkc');
+  const button = page.locator('#hc .bkc');
   const shown = (part) => button.locator(part).evaluate((e) => Number(getComputedStyle(e).opacity));
   if (!isMobile) {
     expect(await shown('.k1')).toBe(1);
@@ -329,7 +327,7 @@ test('a keyboard alone can open the calendar', async ({ page }) => {
     const place = await page.evaluate(() => {
       const e = document.activeElement;
       return {
-        call: !!e.closest('.hq .bkc'),
+        call: !!e.closest('#hc .bkc'),
         seen: e.checkVisibility({ visibilityProperty: true }),
       };
     });

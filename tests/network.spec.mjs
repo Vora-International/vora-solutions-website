@@ -44,7 +44,7 @@ test('readable on a slow phone connection', async ({ page, context }) => {
   await expect(page.locator('html')).toHaveClass(/js/, { timeout: 30_000 });
   console.log(`    400 kbit/s: headline ${headline} ms, buttons ready ${Date.now() - start} ms`);
   expect(headline).toBeLessThan(10_000);
-  await opensCalendly(page, () => page.locator('.hq .bkc').click());
+  await opensCalendly(page, () => page.locator('#hc .bkc').click());
 });
 
 test('stays usable when half of the files fail', async ({ page }) => {
@@ -62,7 +62,7 @@ test('pages still open when JavaScript never arrives', async ({ browser, baseURL
   await page.goto('/');
   await expect(page.locator('[data-page=home]')).toBeVisible();
   // Playwright's own click needs JavaScript in the page, so press the mouse by hand.
-  const box = await page.locator('.hq .bkc').boundingBox();
+  const box = await page.locator('#hc .bkc').boundingBox();
   await opensCalendly(page, () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2));
   await page.goto('/services/point-of-sale');
   await expect(page.locator('h1')).toBeVisible();
