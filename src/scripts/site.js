@@ -114,11 +114,18 @@ if (document.getElementById('fm')) {
         .filter((x) => x !== 0)
         .join('\n');
     $('bt').textContent = msg;
-    $('bm').href =
-      'mailto:hello@vorainternational.com?subject=' +
-      enc('Message from ' + a) +
-      '&body=' +
-      enc(msg);
+    const chat = e.submitter?.value === 'whatsapp';
+    $('bm').href = chat
+      ? all('.now a')[0].href + '?text=' + enc(msg)
+      : 'mailto:hello@vorainternational.com?subject=' +
+        enc('Message from ' + a) +
+        '&body=' +
+        enc(msg);
+    $('bm').target = chat ? '_blank' : '';
+    $('bm').textContent = chat ? 'Open WhatsApp' : 'Open my email app';
+    $('bw').textContent = chat
+      ? 'WhatsApp should now show this message. Press send there and it is on its way to us.'
+      : 'Your email app should now show this message. Press send there and it is on its way to us.';
     $('bs').textContent = '';
     $('bd').hidden = false;
     $('bd').focus({ preventScroll: true });
@@ -642,7 +649,7 @@ const tagId = document.documentElement.dataset.ga,
     document.body.classList.toggle('cko', o);
   };
   if (v === 'yes') count(true);
-  if (!v) setTimeout(() => sh(true), 2500);
+  if (tagId && !v) setTimeout(() => sh(true), 2500);
   all('[data-v]', c).forEach(
     (b) =>
       (b.onclick = () => {

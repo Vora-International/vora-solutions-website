@@ -8241,3 +8241,92 @@ h1:focus-visible {
   padding: 14px 20px;
   text-align: center;
 }
+
+/* phone and WhatsApp */
+.fmin .fct {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 30px;
+  margin-left: auto;
+}
+.fmin .fct a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+}
+.fct svg,
+.now svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+}
+.now {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: calc(clamp(26px, 3.4vw, 50px) * -1) auto clamp(44px, 5vw, 72px);
+}
+.now .b {
+  gap: 10px;
+}
+.two {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.wab {
+  display: none;
+}
+.fa .lk dd {
+  display: contents;
+}
+@media (max-width: 820px) {
+  .wab {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 15;
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--ink);
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 10px 24px rgba(11, 15, 20, 0.14);
+    transform: translateY(90px);
+    visibility: hidden;
+    transition: 0.3s var(--ease);
+  }
+  .wab svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+  }
+  .mc.on ~ .wab {
+    transform: none;
+    visibility: visible;
+  }
+  .cko .wab,
+  body:has(nav.o) .wab {
+    visibility: hidden !important;
+  }
+}
+@media (max-width: 620px) {
+  .fmin .fm2 .fct {
+    grid-column: 1/-1;
+    margin: 8px 0 0;
+    display: grid;
+    gap: 2px;
+    justify-items: start;
+  }
+  .two,
+  .two .b,
+  .now .b {
+    width: 100%;
+  }
+}

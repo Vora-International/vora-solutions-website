@@ -43,7 +43,7 @@ Open <http://localhost:4173>. After an edit, stop the server and run `npm start`
 ├── src/
 │   ├── layout.html        The document around every page
 │   ├── pages.json         Address, title and description of each page
-│   ├── site.config.json   Domain, email, Analytics and Search Console
+│   ├── site.config.json   Domain, email, phone, Analytics and Search Console
 │   ├── pages/             One file per page
 │   ├── partials/          Header and footer
 │   ├── scripts/

@@ -70,6 +70,12 @@ test('a service link fills in the booking form', async ({ page }) => {
   await expect(page.locator('#ms')).toHaveValue('We need: Tech planning.');
 });
 
+test('nobody is asked about visit counts while counting is off', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForTimeout(3000);
+  await expect(page.locator('#ck')).toBeHidden();
+});
+
 test.describe('analytics', () => {
   // The offline helper would answer before the changed page below could.
   test.use({ serviceWorkers: 'block' });

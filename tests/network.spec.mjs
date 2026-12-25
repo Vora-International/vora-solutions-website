@@ -24,7 +24,7 @@ test('works offline after one visit, pictures too', async ({ page, context }) =>
   await go(page, 'contact');
   await page.getByRole('textbox', { name: /^Name/ }).fill('Sam');
   await page.getByRole('textbox', { name: /^Email/ }).fill('sam@example.com');
-  await page.getByRole('button', { name: 'Send my message' }).click();
+  await page.getByRole('button', { name: 'Send by email' }).click();
   await expect(page.locator('#bd')).toBeVisible();
 });
 
@@ -106,6 +106,7 @@ test('survives fast tapping and blocked storage', async ({ page }) => {
   await expect(() => go(page, 'about')).toPass();
   await expect(page.locator('.page.on')).toHaveCount(1);
   await expect(page.locator('.page.on')).toHaveAttribute('data-page', 'about');
+  await page.locator('footer [data-ck]').click();
   await expect(page.locator('#ck')).toBeVisible();
   await page.locator('#ck [data-v]').first().click();
   await expect(page.locator('#ck')).toBeHidden();

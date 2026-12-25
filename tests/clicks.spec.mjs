@@ -163,6 +163,7 @@ test('the cookie question can be answered, and stays answered', async ({ browser
     const context = await browser.newContext({ baseURL });
     const page = await context.newPage();
     await page.goto('/');
+    await page.getByRole('button', { name: 'Cookie choices', exact: true }).click();
     await expect(page.locator('#ck')).toBeVisible();
     await page.locator('#ck [data-v]').nth(choice).click();
     await expect(page.locator('#ck')).toBeHidden();

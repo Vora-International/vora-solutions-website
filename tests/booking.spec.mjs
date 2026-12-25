@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { CALENDLY, PAGES, answerCookies, expect, go, test } from './helpers.mjs';
+
+const PHONE = JSON.parse(readFileSync('src/site.config.json', 'utf8')).phone.replace(/\D/g, '');
 
 const mail = async (page) => {
   const url = new URL(await page.locator('#bm').getAttribute('href'));
@@ -8,7 +11,7 @@ const mail = async (page) => {
     body: url.searchParams.get('body'),
   };
 };
-const send = (page) => page.getByRole('button', { name: 'Send my message' }).click();
+const send = (page) => page.getByRole('button', { name: 'Send by email' }).click();
 
 test.beforeEach(async ({ page }) => {
   await answerCookies(page);
@@ -39,6 +42,32 @@ test('a customer sends a message', async ({ page }) => {
     'Fees are on paper.\nReports take a week.',
   ])
     expect(body).toContain(part);
+});
+
+test('the message can go to WhatsApp instead', async ({ page, context }) => {
+  await context.route(/^https:\/\/(wa\.me|api\.whatsapp\.com)/, (route) =>
+    route.fulfill({ contentType: 'text/html', body: 'chat' }),
+  );
+  await page.getByRole('textbox', { name: /^Name/ }).fill('Sam');
+  await page.getByRole('textbox', { name: /^Email/ }).fill('sam@example.com');
+  const [chat] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('button', { name: 'Send on WhatsApp' }).click(),
+  ]);
+  const url = new URL(chat.url());
+  expect(url.origin + url.pathname).toBe(`https://wa.me/${PHONE}`);
+  expect(url.searchParams.get('text')).toContain('Name: Sam');
+  await expect(page.locator('#bw')).toContainText('WhatsApp should now show');
+});
+
+test('every page has the phone number and WhatsApp', async ({ page }) => {
+  for (const name of PAGES) {
+    await go(page, name);
+    const footer = page.locator('footer');
+    await expect(footer.locator(`a[href="tel:+${PHONE}"]`)).toHaveCount(1);
+    await expect(footer.locator(`a[href="https://wa.me/${PHONE}"]`)).toHaveCount(1);
+    expect(await page.content()).not.toContain('{{');
+  }
 });
 
 test('the message can be copied when no email app opens', async ({ page, context }) => {

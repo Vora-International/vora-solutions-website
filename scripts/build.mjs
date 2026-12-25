@@ -44,6 +44,16 @@ const small = (html) =>
     return tag.replace('<img', `<img srcset="${set}" sizes="${sizes}"${lazy}`);
   });
 
+// The phone number is written once, in src/site.config.json.
+const digits = site.phone.replace(/\D/g, '');
+const numbers = {
+  phone: site.phone,
+  tel: `tel:+${digits}`,
+  whatsapp: `https://wa.me/${digits}`,
+};
+const withNumbers = (html) =>
+  html.replace(/\{\{(phone|tel|whatsapp)\}\}/g, (_, key) => numbers[key]);
+
 const out = {};
 for (const [name, page] of Object.entries(pages)) {
   const html = await read(`src/pages/${name}.html`);
@@ -69,9 +79,9 @@ for (const [name, page] of Object.entries(pages)) {
     data: open ? structuredData({ name, page, pages, site, html }) : '',
     css: `/${cssFile}`,
     js: `/${jsFile}`,
-    header,
-    footer,
-    page: small(html),
+    header: withNumbers(header),
+    footer: withNumbers(footer),
+    page: withNumbers(small(html)),
   };
   const file = page.path === '/' ? 'index.html' : `${page.path.slice(1)}.html`;
   out[file] = layout.replace(/\{\{(\w+)\}\}/g, (_, key) => values[key]);
@@ -105,7 +115,7 @@ const group = (title, test) =>
     .map((page) => `- [${page.title}](${site.url}${page.path}): ${page.description}`)
     .join('\n')}\n`;
 out['llms.txt'] = [
-  `# ${site.name}\n\n> ${site.summary}\n\nContact: ${site.email}\n`,
+  `# ${site.name}\n\n> ${site.summary}\n\nContact: ${site.email}, phone and WhatsApp ${site.phone}\n`,
   group('Services', (path) => path.startsWith('/services')),
   group('Work', (path) => path.startsWith('/work')),
   group('More', (path) => !/^\/(services|work)/.test(path)),
