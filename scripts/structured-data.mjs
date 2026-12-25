@@ -34,6 +34,7 @@ export const structuredData = ({ name, page, pages, site, html }) => {
         email: site.email,
         logo: `${site.url}/apple-touch-icon.png`,
         description: site.summary,
+        disambiguatingDescription: 'Software and web studio: websites, ERP, POS and integrations',
         knowsAbout: Object.entries(pages)
           .filter(([key]) => key.startsWith('service-'))
           .map(([, service]) => service.title),
