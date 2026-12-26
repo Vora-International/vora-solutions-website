@@ -338,40 +338,85 @@ test('a keyboard alone can open the calendar', async ({ page }) => {
   throw new Error('The call button was not reached in 30 tabs');
 });
 
-test('projects can be swiped, stepped through and scrolled past normally', async ({ page }) => {
-  await page.goto('/');
-  const row = page.locator('.hzl');
-  // It takes about one screen, not six.
-  const tall = await page
-    .locator('#hzs')
-    .evaluate((e) => e.offsetHeight / Math.max(innerHeight, 700));
-  expect(tall).toBeLessThan(1.35);
-  await row.scrollIntoViewIfNeeded();
-  const front = (i) =>
+const project = {
+  start: (page) =>
+    page.evaluate(() => {
+      const box = document.getElementById('hzs');
+      scrollTo({ top: box.getBoundingClientRect().top + scrollY + 2, behavior: 'instant' });
+    }),
+  // The project at the front: its words are whole, and nothing covers them.
+  front: (page, i) =>
     page
       .locator('.hzi')
       .nth(i)
       .evaluate((e) => {
-        const r = e.querySelector('.hzt').getBoundingClientRect();
-        return r.left >= 0 && r.right <= innerWidth + 1;
-      });
-  for (let i = 1; i < 4; i++) {
-    await page.locator('#hzn').click();
-    await expect.poll(() => front(i)).toBe(true);
-    await page.waitForTimeout(500);
+        const words = e.querySelector('.hzt').getBoundingClientRect(),
+          more = e.querySelector('.hzn > span').getBoundingClientRect(),
+          bar = document.querySelector('.mc.on')?.getBoundingClientRect(),
+          low = bar?.height ? bar.top : innerHeight;
+        return (
+          words.left >= 0 && words.right <= innerWidth + 1 && words.top >= 78 && more.bottom <= low
+        );
+      }),
+};
+
+test('scrolling down moves the projects sideways, and every one is whole', async ({ page }) => {
+  await page.goto('/');
+  for (let i = 0; i < 4; i++) {
+    await page.evaluate((i) => {
+      const box = document.getElementById('hzs');
+      const top = box.getBoundingClientRect().top + scrollY;
+      const row = box.querySelector('.hzl');
+      const far = row.scrollWidth - innerWidth;
+      const at = Math.min(1, (row.children[i].offsetLeft - row.children[0].offsetLeft) / far);
+      scrollTo({ top: top + (box.offsetHeight - innerHeight) * at, behavior: 'instant' });
+    }, i);
+    await expect.poll(() => project.front(page, i)).toBe(true);
   }
-  await page.locator('#hzn').click();
-  await expect.poll(() => front(0)).toBe(true);
-  await page.waitForTimeout(500);
-  await page.locator('#hzb').click();
-  await expect.poll(() => front(3)).toBe(true);
-  await page.waitForTimeout(500);
-  // A swipe or a trackpad moves the row itself, and the page stays where it is.
-  const before = await page.evaluate(() => scrollY);
-  await row.evaluate((e) => e.scrollTo({ left: 0, behavior: 'instant' }));
-  await expect.poll(() => front(0)).toBe(true);
-  expect(await page.evaluate(() => scrollY)).toBe(before);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('the arrows move the projects and are never dead', async ({ page }) => {
+  await page.goto('/');
+  await project.start(page);
+  for (const i of [1, 2, 3, 0]) {
+    await page.locator('#hzn').click();
+    await expect.poll(() => project.front(page, i)).toBe(true);
+    await page.waitForTimeout(1000);
+  }
+  await page.locator('#hzb').click();
+  await expect.poll(() => project.front(page, 3)).toBe(true);
+});
+
+test('the projects move on by themselves, and stop once you take over', async ({ page }) => {
+  await page.goto('/');
+  await project.start(page);
+  await expect.poll(() => project.front(page, 1), { timeout: 7000 }).toBe(true);
+  await expect.poll(() => project.front(page, 2), { timeout: 7000 }).toBe(true);
+  await page.waitForTimeout(1000);
+  await page.locator('#hzb').click();
+  await page.waitForTimeout(1200);
+  const y = await page.evaluate(() => scrollY);
+  await page.waitForTimeout(5000);
+  expect(await page.evaluate(() => scrollY)).toBe(y);
+});
+
+test('a finger can swipe the projects', async ({ page, context, isMobile }) => {
+  test.skip(!isMobile, 'no touch screen');
+  await page.goto('/');
+  await project.start(page);
+  const hand = await context.newCDPSession(page);
+  const { width, height } = page.viewportSize();
+  const touch = (type, x) =>
+    hand.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: type === 'touchEnd' ? [] : [{ x, y: height * 0.45 }],
+    });
+  await touch('touchStart', width * 0.8);
+  for (let k = 1; k <= 10; k++) await touch('touchMove', width * (0.8 - 0.05 * k));
+  await touch('touchEnd');
+  await expect.poll(() => project.front(page, 1)).toBe(true);
+  await expect(page).toHaveURL('/');
 });
 
 test('the heading for Google and screen readers is one fixed sentence', async ({ page }) => {

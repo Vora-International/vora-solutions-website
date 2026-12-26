@@ -5213,3 +5213,115 @@ h1.sr {
   clip-path: none;
   color: transparent;
 }
+/* the projects stay in place while the page scrolls, and slide sideways */
+.hzs.move {
+  padding: 0;
+}
+.move .hzv {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 64px;
+  touch-action: pan-y;
+}
+.move .hzh.w {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding-inline: var(--in);
+}
+.move .hzl {
+  width: max-content;
+  overflow: visible;
+  will-change: transform;
+}
+.move .hzt {
+  font-size: clamp(34px, min(8.2vw, 15svh), 132px);
+}
+.move .hzp {
+  width: min(440px, 56svh);
+}
+@media (max-width: 760px) {
+  .move .hzv {
+    justify-content: flex-start;
+    padding-top: 90px;
+  }
+  .move .hzt {
+    font-size: clamp(30px, min(12.6vw, 6.4svh), 60px);
+  }
+  .move .hzp {
+    width: min(76vw, 40svh);
+  }
+  .move .hzb {
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .move .hzn {
+    font-size: 16px;
+    gap: 4px;
+  }
+}
+@media (max-width: 760px) and (max-height: 760px) {
+  .move .hzn i {
+    display: none;
+  }
+  .move .hzp {
+    width: min(76vw, 34svh);
+  }
+}
+@media (max-height: 519px) {
+  .move .hzv {
+    padding-top: 74px;
+    justify-content: flex-start;
+  }
+  .move .hzk button {
+    width: 40px;
+    height: 40px;
+  }
+  .move .hzl {
+    margin: 0;
+    padding-block: 4px 0;
+  }
+  .move .hzb {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 12px;
+  }
+  .move .hzp {
+    width: min(190px, 48svh);
+  }
+  .move .hzt {
+    font-size: clamp(26px, 11svh, 44px);
+    min-height: 1.92em;
+  }
+}
+@media (max-width: 760px) and (min-height: 520px) and (max-height: 700px) {
+  .move .hzt {
+    font-size: clamp(27px, min(11.4vw, 5.8svh), 44px);
+    min-height: 3em;
+  }
+  .move .hzp {
+    width: 30svh;
+  }
+  .move .hzl {
+    margin: 0;
+    padding-block: 6px 0;
+  }
+  .move .hzb {
+    margin-top: 14px;
+    gap: 10px;
+  }
+  .move .hzn {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+}
+@media (max-width: 760px) and (min-height: 520px) and (max-height: 600px) {
+  .move .hzp {
+    width: 25svh;
+  }
+}

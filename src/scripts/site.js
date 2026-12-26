@@ -182,33 +182,162 @@ addEventListener('click', (e) => {
   scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
 });
 document.documentElement.classList.add('js');
-// Projects lie side by side: swipe them, scroll them or use the two buttons. The one in front is the largest.
+// Projects lie side by side. Scrolling down moves them sideways. So do the arrows, a swipe and, when you rest, time.
 if (document.querySelector('#hzs')) {
-  const row = document.querySelector('.hzl'),
+  const side = $('hzs'),
+    row = side.querySelector('.hzl'),
     items = [...row.children],
-    [prev, next] = [$('hzb'), $('hzn')],
+    live = matchMedia('(prefers-reduced-motion:no-preference)').matches,
     start = () => items[0].offsetLeft,
-    last = () => row.scrollLeft > row.scrollWidth - row.clientWidth - 4;
-  let wait;
+    // Where the row is, and how far it can go.
+    far = () => row.scrollWidth - (live ? innerWidth : row.clientWidth),
+    room = () => side.offsetHeight - side.firstElementChild.offsetHeight,
+    top = () => side.getBoundingClientRect().top + scrollY,
+    place = () =>
+      live ? Math.min(1, Math.max(0, (scrollY - top()) / room())) * far() : row.scrollLeft,
+    spot = (i) => Math.min(far(), items[i].offsetLeft - start()),
+    now = () => {
+      const x = place();
+      return items.reduce((a, _, i) => (Math.abs(spot(i) - x) < Math.abs(spot(a) - x) ? i : a), 0);
+    };
+  let wait,
+    ride = 0,
+    rest = 0,
+    own = false;
   const paint = () => {
     wait = 0;
-    const x = row.scrollLeft;
+    const x = place();
+    if (live) {
+      const { top: a, bottom: b } = side.getBoundingClientRect();
+      if (a > innerHeight || b < 0) return;
+      row.style.transform = `translate3d(${-x}px,0,0)`;
+    }
     items.forEach((e) => {
-      const d = Math.min(1, Math.abs(e.offsetLeft - start() - x) / row.clientWidth);
-      if (!calm.matches) e.style.setProperty('--z', (1 - 0.3 * d).toFixed(3));
+      const d = Math.min(1, Math.abs(e.offsetLeft - start() - x) / innerWidth);
+      if (live) e.style.setProperty('--z', (1 - 0.3 * d).toFixed(3));
     });
   };
-  const step = (n) => {
-    const now = items.findLastIndex((e) => e.offsetLeft - start() <= row.scrollLeft + 4);
-    // After the last project comes the first, so neither button is ever dead.
-    const to = items[n > 0 && last() ? 0 : (now + n + items.length) % items.length];
-    row.scrollTo({ left: to.offsetLeft - start(), behavior: calm.matches ? 'auto' : 'smooth' });
+  const stop = () => cancelAnimationFrame(ride);
+  const glide = (i, time = 900) => {
+    if (!live) return row.scrollTo({ left: spot(i), behavior: 'auto' });
+    stop();
+    const from = scrollY,
+      to = top() + (spot(i) / far()) * room(),
+      t0 = performance.now();
+    const run = (t) => {
+      const k = Math.min(1, (t - t0) / time);
+      scrollTo({ top: from + (to - from) * (1 - (1 - k) ** 4), behavior: 'instant' });
+      if (k < 1) ride = requestAnimationFrame(run);
+    };
+    ride = requestAnimationFrame(run);
   };
-  prev.onclick = () => step(-1);
-  next.onclick = () => step(1);
-  row.addEventListener('scroll', () => (wait ||= requestAnimationFrame(paint)), { passive: true });
-  addEventListener('resize', paint);
-  paint();
+  const step = (n) => {
+    own = true;
+    glide((now() + n + items.length) % items.length);
+  };
+  $('hzb').onclick = () => step(-1);
+  $('hzn').onclick = () => step(1);
+  const queue = () => {
+    rest = 0;
+    wait ||= requestAnimationFrame(paint);
+  };
+  if (live) {
+    side.classList.add('move');
+    const fit = () => {
+      side.style.height = far() * 0.75 + innerHeight + 'px';
+      paint();
+    };
+    let w = innerWidth;
+    fit();
+    addEventListener('load', fit);
+    addEventListener('resize', () => {
+      if (innerWidth !== w || !matchMedia('(hover:none)').matches) fit();
+      w = innerWidth;
+    });
+    addEventListener('scroll', queue, { passive: true });
+    for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown'])
+      addEventListener(e, () => ((rest = 0), stop()), { passive: true });
+    // A sideways swipe, or two fingers sideways on a trackpad.
+    let x0 = 0,
+      y0 = 0,
+      at = 0,
+      drag = false;
+    const box = side.firstElementChild;
+    box.addEventListener(
+      'touchstart',
+      (e) => {
+        [x0, y0, at, drag] = [e.touches[0].clientX, e.touches[0].clientY, scrollY, false];
+      },
+      { passive: true },
+    );
+    box.addEventListener(
+      'touchmove',
+      (e) => {
+        const dx = e.touches[0].clientX - x0;
+        if (!drag && Math.abs(dx) < Math.abs(e.touches[0].clientY - y0) + 6) return;
+        drag = own = true;
+        if (e.cancelable) e.preventDefault();
+        const a = top();
+        scrollTo({
+          top: Math.min(a + room(), Math.max(a, at - (dx / far()) * room())),
+          behavior: 'instant',
+        });
+      },
+      { passive: false },
+    );
+    box.addEventListener('touchend', (e) => {
+      if (!drag) return;
+      const dx = e.changedTouches[0].clientX - x0,
+        was = Math.min(1, Math.max(0, (at - top()) / room())) * far(),
+        i = items.reduce(
+          (a, _, n) => (Math.abs(spot(n) - was) < Math.abs(spot(a) - was) ? n : a),
+          0,
+        );
+      glide(
+        Math.min(items.length - 1, Math.max(0, Math.abs(dx) > 40 ? i - Math.sign(dx) : i)),
+        500,
+      );
+    });
+    box.addEventListener(
+      'wheel',
+      (e) => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        e.preventDefault();
+        own = true;
+        const a = top();
+        scrollTo({
+          top: Math.min(a + room(), Math.max(a, scrollY + (e.deltaX / far()) * room())),
+          behavior: 'instant',
+        });
+      },
+      { passive: false },
+    );
+    // It moves on by itself when you rest here, and never again once you have moved it yourself.
+    let over = false;
+    row.onmouseenter = () => (over = true);
+    row.onmouseleave = () => (over = false);
+    setInterval(() => {
+      const a = side.getBoundingClientRect().top,
+        here = a <= 1 && -a < room() - 2;
+      if (!here || own || over || document.hidden || document.body.classList.contains('pau'))
+        return void (rest = 0);
+      if (row.contains(document.activeElement)) return;
+      rest += 200;
+      if (rest >= 2800 && now() < items.length - 1) {
+        glide(now() + 1, 1300);
+        rest = -1300;
+      }
+    }, 200);
+    // The keyboard reaches a project that is still off the screen: bring it in.
+    items.forEach((e, i) => {
+      e.firstElementChild.onfocus = () => {
+        if (!e.firstElementChild.matches(':focus-visible')) return;
+        row.scrollLeft = 0;
+        side.firstElementChild.scrollLeft = 0;
+        glide(i, 1);
+      };
+    });
+  }
 }
 // Lists grow as you reach each line.
 if (matchMedia('(prefers-reduced-motion:no-preference) and (scripting:enabled)').matches) {
