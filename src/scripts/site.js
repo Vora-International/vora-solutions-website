@@ -182,66 +182,60 @@ addEventListener('click', (e) => {
   scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
 });
 document.documentElement.classList.add('js');
-// Results in very large text, moved sideways by the scroll. Lists grow as you reach each line.
-if (matchMedia('(prefers-reduced-motion:no-preference) and (scripting:enabled)').matches) {
-  const side = document.querySelector('#hzs'),
-    grow = all('.opl li');
-  let track, items, far, tick;
+// Projects lie side by side: swipe them, scroll them or use the two buttons. The one in front is the largest.
+if (document.querySelector('#hzs')) {
+  const row = document.querySelector('.hzl'),
+    items = [...row.children],
+    [prev, next] = [$('hzb'), $('hzn')],
+    start = () => items[0].offsetLeft,
+    last = () => row.scrollLeft > row.scrollWidth - row.clientWidth - 4;
+  let wait;
   const paint = () => {
-    tick = 0;
-    const H = innerHeight;
-    if (side) {
-      const box = side.getBoundingClientRect();
-      if (box.top < H && box.bottom > 0) {
-        const t = Math.min(1, Math.max(0, -box.top / (box.height - H)));
-        track.style.transform = `translate3d(${-t * far}px,0,0)`;
-        items.forEach((e) => {
-          const r = e.getBoundingClientRect(),
-            d = Math.min(1, Math.abs(r.left - items[0].offsetLeft) / innerWidth);
-          e.style.setProperty('--z', (1 - 0.3 * d).toFixed(3));
-        });
-      }
-    }
+    wait = 0;
+    const x = row.scrollLeft;
+    items.forEach((e) => {
+      const d = Math.min(1, Math.abs(e.offsetLeft - start() - x) / row.clientWidth);
+      if (!calm.matches) e.style.setProperty('--z', (1 - 0.3 * d).toFixed(3));
+    });
+  };
+  const step = (n) => {
+    const now = items.findLastIndex((e) => e.offsetLeft - start() <= row.scrollLeft + 4);
+    // After the last project comes the first, so neither button is ever dead.
+    const to = items[n > 0 && last() ? 0 : (now + n + items.length) % items.length];
+    row.scrollTo({ left: to.offsetLeft - start(), behavior: calm.matches ? 'auto' : 'smooth' });
+  };
+  prev.onclick = () => step(-1);
+  next.onclick = () => step(1);
+  row.addEventListener('scroll', () => (wait ||= requestAnimationFrame(paint)), { passive: true });
+  addEventListener('resize', paint);
+  paint();
+}
+// Lists grow as you reach each line.
+if (matchMedia('(prefers-reduced-motion:no-preference) and (scripting:enabled)').matches) {
+  const grow = all('.opl li');
+  let wait;
+  const paint = () => {
+    wait = 0;
     grow.forEach((e) => {
       const r = e.getBoundingClientRect();
-      if (r.bottom < -80 || r.top > H + 80) return;
-      const d = Math.min(1, Math.abs((r.top + r.height / 2) / H - 0.46) / 0.3);
+      if (r.bottom < -80 || r.top > innerHeight + 80) return;
+      const d = Math.min(1, Math.abs((r.top + r.height / 2) / innerHeight - 0.46) / 0.3);
       e.style.setProperty('--f', ((1 - d) * (1 - d)).toFixed(3));
     });
   };
-  const queue = () => (tick ||= requestAnimationFrame(paint));
-  const fit = () => {
-    if (side) {
-      track = side.querySelector('.hzl');
-      items = [...track.children];
-      far = track.scrollWidth - innerWidth;
-      side.style.height = far * 0.9 + innerHeight + 'px';
-      // The keyboard reaches a result that is still off the screen: bring it in.
-      items.forEach((e, i) => {
-        e.firstElementChild.onfocus = () => {
-          if (!e.firstElementChild.matches(':focus-visible')) return;
-          side.querySelector('.hzv').scrollLeft = 0;
-          const top = side.getBoundingClientRect().top + scrollY;
-          scrollTo({
-            top: top + ((side.offsetHeight - innerHeight) * i) / (items.length - 1),
-            behavior: 'instant',
-          });
-        };
-      });
-    }
-    paint();
-  };
-  if (side) side.classList.add('move');
   grow.forEach((e) => e.classList.add('gro'));
-  fit();
-  addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', fit);
-  addEventListener('load', fit);
+  paint();
+  addEventListener('scroll', () => (wait ||= requestAnimationFrame(paint)), { passive: true });
+  addEventListener('resize', paint);
 }
 // A picture that does not arrive leaves clean space, not a broken icon.
 const lost = (x) => x.classList.add('lost');
 addEventListener('error', (e) => e.target.tagName === 'IMG' && lost(e.target), true);
-all('img').forEach((x) => x.complete && !x.naturalWidth && x.loading !== 'lazy' && lost(x));
+// Some fail before this script is here to notice. One that has not started yet has no currentSrc.
+const missed = () =>
+  all('img').forEach((x) => x.complete && !x.naturalWidth && x.currentSrc && lost(x));
+missed();
+addEventListener('load', missed);
 {
   // The header hides its button while another call button is on screen.
   const seen = new Set(),
@@ -372,25 +366,14 @@ if (
       [-14, 47, 5],
       [22, 48, -5],
     ];
-  box.classList.add('live');
+  // Placed while hidden, so nothing seems to jump while the page loads.
+  box.classList.add('live', 'set');
+  requestAnimationFrame(() => requestAnimationFrame(() => box.classList.remove('set')));
   const photo = all('.oph').map((el) => {
     const name = el.dataset.p,
       [x, y, w] = EYE[name];
     room.append(el);
     return { el, name, x, y, eye: w };
-  });
-  caps.forEach((c) => {
-    const h = c.querySelector('h2,h3');
-    let i = 0;
-    // Two words are there from the start and the rest is typed after them.
-    h.setAttribute('aria-label', h.textContent);
-    h.innerHTML = h.textContent
-      .split(' ')
-      .map(
-        (w, n) =>
-          `<span class="ow${n < 2 ? ' kp' : ''}">${[...w].map((l) => `<b style="--i:${n < 2 ? 0 : i++}">${l}</b>`).join('')}</span>`,
-      )
-      .join(' ');
   });
   let W, H, tall, lie, pitch, top, cx, cy, low;
   const size = () => {
@@ -470,7 +453,8 @@ if (
         see = i ? soft((come - 0.45) / 0.1) : born;
       const dive = (t, a, b) => {
         const e = soft(t),
-          deep = 1 + 4.5 * Math.sin(Math.PI * e) ** 2;
+          // Close enough to feel, not so close that the picture runs out of pixels.
+          deep = 1 + 0.9 * Math.sin(Math.PI * e) ** 2;
         x = mix(a.ax, b.ax, e);
         y = mix(a.ay, b.ay, e);
         return (mix(a.eye * a.w, b.eye * b.w, e) * deep) / (q.eye * q.w);
@@ -520,7 +504,34 @@ if (
   };
   fresh();
   addEventListener('scroll', ask, { passive: true });
-  addEventListener('resize', fresh);
+  // A phone hides its address bar while you scroll. That is not a new screen, so nothing moves.
+  let seenW = innerWidth,
+    seenH = innerHeight;
+  addEventListener('resize', () => {
+    if (
+      innerWidth === seenW &&
+      Math.abs(innerHeight - seenH) < 140 &&
+      matchMedia('(hover:none)').matches
+    )
+      return;
+    [seenW, seenH] = [innerWidth, innerHeight];
+    fresh();
+  });
+  // Twice the pixels for the close-ups, once the page is ready and the line allows it.
+  addEventListener('load', () =>
+    setTimeout(() => {
+      const net = navigator.connection;
+      if (net?.saveData || /2g|3g/.test(net?.effectiveType || '')) return;
+      all('[data-big]').forEach(async (x) => {
+        const big = new Image();
+        big.src = x.dataset.big;
+        await big.decode().then(
+          () => (x.src = big.src),
+          () => {},
+        );
+      });
+    }, 2500),
+  );
   addEventListener('load', fresh);
   // The keyboard reaches a link that the scroll has not shown yet: go there.
   caps.forEach((c, i) =>
@@ -653,92 +664,6 @@ if (matchMedia('(hover:none)').matches && !calm.matches) {
   };
 }
 
-// letters appear one by one behind a cursor. The space is already there, so nothing jumps
-const sleep = (t) => new Promise((r) => setTimeout(r, t)),
-  letters = async (el, live, total) => {
-    const U = all('b,.wph,.chp', el).filter(
-        (x) => !x.closest('.kp,.sr') && (x.tagName !== 'B' || !x.closest('.wph,.chp')),
-      ),
-      k = document.createElement('i');
-    k.className = 'caw';
-    // Out of sight until it has a place next to a letter.
-    k.style.left = '-99em';
-    el.append(k);
-    const box = () => el.getBoundingClientRect(),
-      step = Math.max(8, Math.min(30, total / U.length));
-    let due = performance.now();
-    for (const u of U) {
-      if (!live()) break;
-      u.classList.add('y');
-      const a = u.getBoundingClientRect(),
-        o = box();
-      k.style.left = a.right - o.left + 'px';
-      k.style.top = (u.tagName === 'B' ? a.top : a.top - a.height * 0.12) - o.top + 'px';
-      due += step;
-      const left = due - performance.now();
-      if (left > 4) await sleep(left);
-    }
-    el.classList.remove('typing');
-    U.forEach((u) => u.classList.remove('y'));
-    if (live()) {
-      k.classList.add('idle');
-      await sleep(1500);
-    }
-    k.remove();
-  };
-// headings on every page are typed once, the first time they are seen
-if (!calm.matches && 'IntersectionObserver' in window) {
-  const split = (n) => {
-    for (const c of [...n.childNodes])
-      if (c.nodeType === 3) {
-        const t = c.textContent.replace(/\s+/g, ' ');
-        if (!t.trim()) {
-          c.textContent = t;
-          continue;
-        }
-        const g = document.createDocumentFragment();
-        for (const w of t.split(/( )/))
-          if (w === ' ') g.append(' ');
-          else if (w) {
-            const s = document.createElement('span');
-            s.className = 'twd';
-            for (const l of w) {
-              const b = document.createElement('b');
-              b.textContent = l;
-              s.append(b);
-            }
-            g.append(s);
-          }
-        c.replaceWith(g);
-      } else if (c.nodeType === 1 && !c.matches('.chp,svg,img,br')) split(c);
-  };
-  const go = async (h) => {
-    const old = h.innerHTML;
-    h.setAttribute('aria-label', h.textContent.replace(/\s+/g, ' ').trim());
-    split(h);
-    // The first two words, and the first word of each headline line, are never hidden.
-    all('.twd', h).forEach((w, i) => (i < 2 || !w.previousElementSibling) && w.classList.add('kp'));
-    h.classList.add('tyh', 'typing');
-    await sleep(120);
-    await letters(h, () => true, 560);
-    h.innerHTML = old;
-    h.classList.remove('tyh');
-    h.removeAttribute('aria-label');
-  };
-  const see = new IntersectionObserver(
-    (e) =>
-      e.forEach((x) => {
-        if (x.isIntersecting) {
-          see.unobserve(x.target);
-          go(x.target);
-        }
-      }),
-    { rootMargin: '0px 0px -6% 0px' },
-  );
-  all('.page h1,.page .hd,.sy h2,.tgl')
-    .filter((h) => !h.closest('.hq,.nf') && h.id !== 'sn')
-    .forEach((h) => see.observe(h));
-}
 all('[data-go]').forEach(
   (b) =>
     (b.onclick = () => {

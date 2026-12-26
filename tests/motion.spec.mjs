@@ -50,7 +50,7 @@ test('the order story lands complete at each moment, forwards and backwards', as
       .poll(() =>
         now.evaluate(
           (e) =>
-            [...e.querySelectorAll('.otx b, .otx p, .otx a')].filter(
+            [...e.querySelectorAll('.otx h2, .otx h3, .otx p, .otx a')].filter(
               (b) => getComputedStyle(b).opacity !== '1',
             ).length,
         ),
@@ -103,7 +103,6 @@ test('the photo never covers the words beside it', async ({ page }) => {
 
 test('the headline is selected, then typed letter by letter', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#rt .twd')).toHaveCount(0);
   const first = await page.locator('#r1').textContent();
   // Watched inside the page from the start, because typing is faster than a slow machine can ask.
   await page.evaluate(() => {
@@ -123,18 +122,17 @@ test('the headline is selected, then typed letter by letter', async ({ page }) =
   expect(await page.locator('#r1').textContent()).not.toBe(first);
 });
 
-test('page headings are typed once and end complete, without moving the page', async ({ page }) => {
-  await page.goto('/');
+test('page headings are whole from the first moment and never move', async ({ page }) => {
   for (const name of ['services', 'about', 'work', 'invoices']) {
     await go(page, name);
     const h1 = page.locator('.page.on h1').first();
-    const heights = new Set();
+    const seen = new Set();
     for (let i = 0; i < 12; i++) {
-      heights.add(await h1.evaluate((e) => e.offsetHeight));
+      seen.add(await h1.evaluate((e) => e.offsetHeight + e.innerText));
       await page.waitForTimeout(100);
     }
-    expect(heights.size, name).toBe(1);
-    await expect(page.locator('.page.on h1.typing, .page.on h1 .caw')).toHaveCount(0);
+    expect(seen.size, name).toBe(1);
+    await expect(page.locator('main h1 b, main h2 b')).toHaveCount(0);
   }
 });
 
@@ -340,35 +338,61 @@ test('a keyboard alone can open the calendar', async ({ page }) => {
   throw new Error('The call button was not reached in 30 tabs');
 });
 
-test('client results move sideways and every one can be reached', async ({ page }) => {
+test('projects can be swiped, stepped through and scrolled past normally', async ({ page }) => {
   await page.goto('/');
-  for (let i = 0; i < 4; i++) {
-    await page.evaluate((i) => {
-      const box = document.getElementById('hzs');
-      const top = box.getBoundingClientRect().top + scrollY;
-      scrollTo({ top: top + ((box.offsetHeight - innerHeight) * i) / 3, behavior: 'instant' });
-    }, i);
-    const item = page.locator('.hzi').nth(i);
-    await expect
-      .poll(() =>
-        item.locator('.hzt').evaluate((e) => {
-          const r = e.getBoundingClientRect();
-          return r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 60 && r.bottom < innerHeight;
-        }),
-      )
-      .toBe(true);
+  const row = page.locator('.hzl');
+  // It takes about one screen, not six.
+  const tall = await page
+    .locator('#hzs')
+    .evaluate((e) => e.offsetHeight / Math.max(innerHeight, 700));
+  expect(tall).toBeLessThan(1.35);
+  await row.scrollIntoViewIfNeeded();
+  const front = (i) =>
+    page
+      .locator('.hzi')
+      .nth(i)
+      .evaluate((e) => {
+        const r = e.querySelector('.hzt').getBoundingClientRect();
+        return r.left >= 0 && r.right <= innerWidth + 1;
+      });
+  for (let i = 1; i < 4; i++) {
+    await page.locator('#hzn').click();
+    await expect.poll(() => front(i)).toBe(true);
+    await page.waitForTimeout(500);
   }
+  await page.locator('#hzn').click();
+  await expect.poll(() => front(0)).toBe(true);
+  await page.waitForTimeout(500);
+  await page.locator('#hzb').click();
+  await expect.poll(() => front(3)).toBe(true);
+  await page.waitForTimeout(500);
+  // A swipe or a trackpad moves the row itself, and the page stays where it is.
+  const before = await page.evaluate(() => scrollY);
+  await row.evaluate((e) => e.scrollTo({ left: 0, behavior: 'instant' }));
+  await expect.poll(() => front(0)).toBe(true);
+  expect(await page.evaluate(() => scrollY)).toBe(before);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('the headline never goes blank after it is typed', async ({ page }) => {
+test('the heading for Google and screen readers is one fixed sentence', async ({ page }) => {
   await page.goto('/');
-  await page.waitForFunction(() => document.querySelector('.caw.idle'));
-  const hidden = await page.evaluate(
-    () =>
-      [...document.querySelectorAll('#rt b')].filter((b) => getComputedStyle(b).opacity < 1).length,
-  );
-  expect(hidden).toBe(0);
+  const h1 = page.locator('h1');
+  await expect(h1).toHaveCount(1);
+  const text = await h1.textContent();
+  expect(text).toBe('Websites, ERP and POS systems, built by one team in Nairobi');
+  await expect(page.locator('.hl')).toHaveAttribute('aria-hidden', 'true');
+  await page.waitForTimeout(6000);
+  expect(await h1.textContent()).toBe(text);
+});
+
+test('the turning headline is whole from the first moment', async ({ page }) => {
+  await page.goto('/');
+  for (let i = 0; i < 15; i++) {
+    expect(await page.locator('#rt').innerText()).toMatch(
+      /Stop\s+losing visitors\.\s+Get\s+a clear website\./,
+    );
+    await page.waitForTimeout(100);
+  }
 });
 
 test('all four headline messages show whole words and move nothing else', async ({ page }) => {
@@ -385,7 +409,7 @@ test('all four headline messages show whole words and move nothing else', async 
     await page.waitForFunction(
       (words) =>
         document.getElementById('r1').textContent.trim() === words &&
-        !document.querySelector('#rt b, #rt .cur, #rt .sel, #rt .gone, .caw'),
+        !document.querySelector('#rt b, #rt .cur, #rt .sel, #rt .gone'),
       words,
       { timeout: 30_000 },
     );
@@ -418,25 +442,38 @@ test('there are always words on screen, from the headline to the last thing', as
       const cap = document.querySelector('.ocap.on');
       if (!cap) return head > 0.2 ? document.getElementById('rt').textContent.length : 0;
       if (getComputedStyle(cap).opacity !== '1') return 0;
-      return [...cap.querySelectorAll('b')].filter((b) => getComputedStyle(b).opacity === '1')
-        .length;
+      return cap.querySelector('h2,h3').innerText.length;
     });
     expect(shown, `words at ${step.toFixed(1)}`).toBeGreaterThan(4);
   }
 });
 
-test('the typing line only ever appears next to the headline', async ({ page }) => {
+test('nothing jumps while the page loads on a slow phone', async ({ page, context }) => {
   await page.addInitScript(() => {
-    window.stray = 0;
-    const look = () => {
-      const line = document.querySelector('#hc .caw')?.getBoundingClientRect();
-      const words = document.getElementById('rt')?.getBoundingClientRect();
-      if (line && words && line.left > 0 && line.top > words.bottom + 5) window.stray++;
-      requestAnimationFrame(look);
-    };
-    requestAnimationFrame(look);
+    window.jump = 0;
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) if (!e.hadRecentInput) window.jump += e.value;
+    }).observe({ type: 'layout-shift', buffered: true });
   });
+  const line = await context.newCDPSession(page);
+  await line.send('Network.enable');
+  await line.send('Network.emulateNetworkConditions', {
+    offline: false,
+    latency: 150,
+    downloadThroughput: 200_000,
+    uploadThroughput: 90_000,
+  });
+  await line.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await page.goto('/');
-  await page.waitForFunction(() => document.querySelector('.caw.idle'));
-  expect(await page.evaluate(() => window.stray)).toBe(0);
+  await page.waitForTimeout(5000);
+  expect(await page.evaluate(() => window.jump)).toBeLessThan(0.1);
+});
+
+test('the header stays in one place all the way down', async ({ page }) => {
+  await page.goto('/');
+  for (let i = 0; i < 40; i++) {
+    await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(30);
+    expect(Math.round((await page.locator('header.hd2').boundingBox()).y)).toBe(12);
+  }
 });

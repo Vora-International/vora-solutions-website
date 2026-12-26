@@ -62,7 +62,7 @@ for (const [name, page] of Object.entries(pages)) {
   const address = site.url + page.path;
   const open = page.index !== false;
   const values = {
-    title: escape(name === 'home' ? page.title : `${page.title} | Vora`),
+    title: escape(name === 'home' ? page.title : `${page.title} | Vora International`),
     description: escape(page.description),
     address,
     url: site.url,

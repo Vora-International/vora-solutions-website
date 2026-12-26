@@ -6,12 +6,12 @@
   },
   "about": {
     "path": "/about",
-    "title": "About Vora: software and web studio in Nairobi",
+    "title": "About: a Nairobi software and web studio",
     "description": "Vora builds websites, ERP, POS and integrations for growing organisations in any field. The plan comes before the work, and we stay after launch."
   },
   "services": {
     "path": "/services",
-    "title": "Services: websites, ERP, POS, AI and support",
+    "title": "Services: websites, ERP, POS and support",
     "description": "Everything Vora builds and looks after: websites, shops, ERP, point of sale, integrations, AI, dashboards, search, design, video and security."
   },
   "service-websites": {
@@ -81,7 +81,7 @@
   },
   "work-brandables": {
     "path": "/work/brandables",
-    "title": "Brandables: online shop and factory system",
+    "title": "Brandables: shop and factory system",
     "description": "An online shop for Brandables International, and the ERPNext system that runs the factory behind it, from enquiry to dispatch."
   },
   "work-pals": {
@@ -96,7 +96,7 @@
   },
   "work-dhow": {
     "path": "/work/dhow-partners",
-    "title": "Dhow Partners: website and client workspace",
+    "title": "Dhow Partners: website and workspace",
     "description": "A website, membership plans and a client workspace for Dhow Partners, in one place."
   },
   "work-dunia": {
@@ -106,7 +106,7 @@
   },
   "work-alerts": {
     "path": "/work/dunia-alerts",
-    "title": "Dunia Alerts: early weather warnings for schools",
+    "title": "Dunia Alerts: early weather warnings",
     "description": "A system that tells a school what to do before the weather turns, with a classroom screen and clear next steps."
   },
   "work-gallant": {

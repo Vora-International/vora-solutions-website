@@ -106,3 +106,64 @@ test('survives fast tapping and blocked storage', async ({ page }) => {
   await page.locator('#ck [data-v]').first().click();
   await expect(page.locator('#ck')).toBeHidden();
 });
+
+test('a page that is not saved yet says so and gives the phone number', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await page.evaluate(async () => {
+    const [key] = await caches.keys();
+    await (await caches.open(key)).delete('/services');
+  });
+  await context.setOffline(true);
+  await page.goto('/services');
+  await expect(page.getByRole('heading')).toHaveText('You have no internet.');
+  await expect(page.getByRole('link', { name: /Call/ })).toHaveAttribute(
+    'href',
+    'tel:+254789979124',
+  );
+  await context.setOffline(false);
+  await page.getByRole('link', { name: 'Try again' }).click();
+  await expect(page.locator('.page.on')).toHaveAttribute('data-page', 'services');
+});
+
+test('the menu button works before the script arrives', async ({ page, viewport }) => {
+  test.skip(viewport.width > 820, 'the menu is already open on a wide screen');
+  await page.route(/\.js$/, (route) => route.abort());
+  await page.goto('/');
+  await page.getByRole('link', { name: /^Menu/ }).click();
+  await expect(page.locator('#pages')).toBeInViewport();
+  await page.locator('#pages').getByRole('link', { name: 'Work' }).click();
+  await expect(page).toHaveURL('/work');
+});
+
+test('a picture that fails, early or late, never shows a broken icon', async ({ page }) => {
+  let count = 0;
+  await page.route('**/img/**', (route) => (++count % 2 ? route.abort() : route.continue()));
+  for (const address of ['/', '/work', '/work/brandables', '/services']) {
+    await page.goto(address);
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += 400) {
+        scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 60));
+      }
+    });
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            [...document.images].filter(
+              (i) =>
+                i.currentSrc &&
+                i.complete &&
+                !i.naturalWidth &&
+                getComputedStyle(i).visibility !== 'hidden',
+            ).length,
+        ),
+      )
+      .toBe(0);
+  }
+});
