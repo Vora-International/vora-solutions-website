@@ -279,7 +279,7 @@ if (cur === 'home' && !calm.matches) {
     const w = el.offsetWidth,
       k = document.createElement('i'),
       o = document.createElement('span');
-    o.className = 'ro now';
+    o.className = 'ro typd';
     o.innerHTML = [...t].map((c) => (c === ' ' ? ' ' : '<b>' + c + '</b>')).join('');
     el.classList.remove('sel');
     el.replaceChildren(o);
@@ -290,8 +290,13 @@ if (cur === 'home' && !calm.matches) {
       });
     k.className = 'cur';
     o.prepend(k);
+    // The first word is there at once, so the line is never empty.
+    const kept = t.split(' ')[0].length,
+      B = all('b', o);
+    B.slice(0, kept).forEach((c) => (c.className = 'y'));
+    B[kept - 1].after(k);
     await pass(200);
-    for (const c of all('b', o)) {
+    for (const c of B.slice(kept)) {
       c.className = 'y';
       c.after(k);
       if (!paused()) await pass(24 + Math.random() * 32);
@@ -304,14 +309,12 @@ if (cur === 'home' && !calm.matches) {
     for (;;) {
       await nap(3600);
       $('r1').classList.add('sel');
-      await pass(160);
-      $('r2').classList.add('sel');
-      await pass(520);
+      await pass(480);
       n = (n + 1) % R.length;
       paper.forEach((x) => x.classList.toggle('act', +x.dataset.i === n));
-      $('r2').classList.add('gone');
       await type($('r1'), R[n][0]);
-      $('r2').classList.remove('gone');
+      $('r2').classList.add('sel');
+      await pass(480);
       await type($('r2'), R[n][1]);
     }
   })();
@@ -379,12 +382,13 @@ if (
   caps.forEach((c) => {
     const h = c.querySelector('h2,h3');
     let i = 0;
+    // Two words are there from the start and the rest is typed after them.
     h.setAttribute('aria-label', h.textContent);
     h.innerHTML = h.textContent
       .split(' ')
       .map(
-        (w) =>
-          `<span class="ow">${[...w].map((l) => `<b style="--i:${i++}">${l}</b>`).join('')}</span>`,
+        (w, n) =>
+          `<span class="ow${n < 2 ? ' kp' : ''}">${[...w].map((l) => `<b style="--i:${n < 2 ? 0 : i++}">${l}</b>`).join('')}</span>`,
       )
       .join(' ');
   });
@@ -480,8 +484,10 @@ if (
       if (!come || go === 1) see = 0;
       put(q, scale, x + mx * 14, y + my * 14, see);
     });
-    const now = p < 0.82 ? -1 : Math.min(caps.length - 1, Math.max(0, Math.floor(p - 0.93))),
-      calm = now < 0 || p - 1 - now < 0.5 || now === caps.length - 1;
+    // The words change at the moment one thing becomes the next, so there are always words.
+    const now = p < 0.36 ? -1 : Math.min(caps.length - 1, Math.max(0, Math.floor(p - 0.7))),
+      into = p - 1 - now,
+      calm = now < 0 || (into > -0.03 && (into < 0.42 || now === caps.length - 1));
     if (now !== at) {
       at = now;
       caps.forEach((x, i) => x.classList.toggle('on', i === now));
@@ -650,7 +656,9 @@ if (matchMedia('(hover:none)').matches && !calm.matches) {
 // letters appear one by one behind a cursor. The space is already there, so nothing jumps
 const sleep = (t) => new Promise((r) => setTimeout(r, t)),
   letters = async (el, live, total) => {
-    const U = all('b,.wph,.chp', el).filter((x) => x.tagName !== 'B' || !x.closest('.wph,.chp')),
+    const U = all('b,.wph,.chp', el).filter(
+        (x) => !x.closest('.kp') && (x.tagName !== 'B' || !x.closest('.wph,.chp')),
+      ),
       k = document.createElement('i');
     k.className = 'caw';
     el.append(k);
@@ -706,6 +714,10 @@ if (!calm.matches && 'IntersectionObserver' in window) {
     const old = h.innerHTML;
     h.setAttribute('aria-label', h.textContent.replace(/\s+/g, ' ').trim());
     split(h);
+    // The first two words, and the first word of each headline line, are never hidden.
+    all('.twd', h).forEach(
+      (w, i) => (i < 2 || w.parentElement.matches('.l1,.l2')) && w.classList.add('kp'),
+    );
     h.classList.add('tyh', 'typing');
     await sleep(120);
     await letters(h, () => true, 560);

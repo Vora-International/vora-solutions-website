@@ -3434,19 +3434,13 @@ a.adr:hover {
   background-size: 100% 92%;
   transition: background-size 0.42s cubic-bezier(0.5, 0, 0.2, 1);
 }
-.rw.gone .ro {
-  opacity: 0;
-}
-.rw.gone {
-  background-size: 0 92%;
-}
 .rw b {
   font-weight: inherit;
 }
-.ro.now b {
+.ro.typd b {
   opacity: 0;
 }
-.ro.now b.y {
+.ro.typd b.y {
   opacity: 1;
 }
 .cur {
@@ -3465,7 +3459,7 @@ a.adr:hover {
 .tyh b {
   font-weight: inherit;
 }
-.typing b:not(.y) {
+.typing .twd:not(.kp) b:not(.y) {
   opacity: 0;
 }
 .typing .wph:not(.y),
@@ -4161,12 +4155,25 @@ h1:focus-visible {
   display: block;
   text-align: left;
   opacity: 0;
-  transition: opacity 0.16s;
 }
 .live .ocap.on {
   opacity: 1;
   pointer-events: auto;
-  transition-delay: 0.12s;
+}
+/* white behind the words, so a picture that flies past never makes them hard to read */
+.live .ocap::before {
+  content: '';
+  position: absolute;
+  inset: -100vh 0 -100vh -50vw;
+  z-index: -1;
+  background: #fff;
+  box-shadow: 0 0 60px 50px #fff;
+}
+.live .ocap:last-child::before {
+  inset: -100vh -100vw 0;
+}
+.live .ocaps {
+  overflow: clip;
 }
 .live .ocap b {
   font-weight: inherit;
@@ -4176,28 +4183,16 @@ h1:focus-visible {
   white-space: nowrap;
 }
 .live .on .otx b {
-  animation: otype 1ms calc(0.14s + var(--i) * 17ms) forwards;
+  animation: otype 1ms calc(0.06s + var(--i) * 17ms) forwards;
+}
+.live .ow.kp b {
+  opacity: 1;
+  animation: none;
 }
 @keyframes otype {
   to {
     opacity: 1;
   }
-}
-.live .otx p,
-.live .otx a {
-  opacity: 0;
-  translate: 0 10px;
-}
-.live .on .otx p,
-.live .on .otx a {
-  opacity: 1;
-  translate: none;
-  transition:
-    opacity 0.6s 0.45s var(--ease),
-    translate 0.6s 0.45s var(--ease);
-}
-.live .on .otx a {
-  transition-delay: 0.6s;
 }
 .told .opz {
   display: none;
@@ -4804,12 +4799,9 @@ h1:focus-visible {
 .live .ocap:last-child p {
   margin-inline: auto;
 }
-.live .dive .ocap.on,
-.live.dive .ocap.on,
-.dive .ocap.on {
+.dive .oxm.oxm {
   opacity: 0;
-  pointer-events: none;
-  transition-delay: 0s;
+  transition-duration: 0.1s;
 }
 .oph[data-p='web'] img {
   border-radius: 14px;
@@ -5218,5 +5210,25 @@ h1:focus-visible {
   }
   .live .ocap:not(:last-child) .otx {
     max-width: 38vw;
+  }
+}
+@media (max-width: 899px) and (min-height: 520px) {
+  .live .ocap.ocap {
+    justify-items: start;
+  }
+  .live .ocap.ocap::before {
+    inset: -110px -60px -2px;
+    box-shadow: 0 0 30px 30px #fff;
+  }
+}
+@media (max-width: 899px) {
+  .live .ocap.ocap p {
+    margin-inline: 0;
+  }
+}
+@media (max-width: 1100px) and (max-height: 519px) {
+  .live .ocap::before {
+    right: 14px;
+    box-shadow: 0 0 10px 6px #fff;
   }
 }

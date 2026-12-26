@@ -369,3 +369,57 @@ test('the headline never goes blank after it is typed', async ({ page }) => {
   );
   expect(hidden).toBe(0);
 });
+
+test('all four headline messages show whole words and move nothing else', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  const seen = new Set();
+  const heights = new Set();
+  for (const words of [
+    'losing visitors.',
+    'losing files.',
+    'counting tills.',
+    'sharing passwords.',
+  ]) {
+    await page.waitForFunction(
+      (words) =>
+        document.getElementById('r1').textContent.trim() === words &&
+        !document.querySelector('#rt b, #rt .cur, #rt .sel, #rt .gone, .caw'),
+      words,
+      { timeout: 30_000 },
+    );
+    const { cut, height } = await page.evaluate(() => {
+      const cut = [];
+      for (const id of ['r1', 'r2']) {
+        const box = document.getElementById(id).getBoundingClientRect();
+        const text = document.querySelector(`#${id} .ro`).getBoundingClientRect();
+        if (text.top < box.top - 1 || text.bottom > box.bottom + 1) cut.push(id);
+        if (text.left < 0 || text.right > innerWidth) cut.push(id + ' off screen');
+      }
+      return { cut, height: Math.round(document.getElementById('rt').offsetHeight) };
+    });
+    expect(cut, words).toEqual([]);
+    seen.add(words);
+    heights.add(height);
+  }
+  expect(seen.size).toBe(4);
+  expect(heights.size).toBe(1);
+});
+
+test('there are always words on screen, from the headline to the last thing', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/');
+  for (let step = 0; step <= 6.2; step += 0.1) {
+    await toMoment(page, step);
+    await page.waitForTimeout(450);
+    const shown = await page.evaluate(() => {
+      const head = +getComputedStyle(document.getElementById('hc')).opacity;
+      const cap = document.querySelector('.ocap.on');
+      if (!cap) return head > 0.2 ? document.getElementById('rt').textContent.length : 0;
+      if (getComputedStyle(cap).opacity !== '1') return 0;
+      return [...cap.querySelectorAll('b')].filter((b) => getComputedStyle(b).opacity === '1')
+        .length;
+    });
+    expect(shown, `words at ${step.toFixed(1)}`).toBeGreaterThan(4);
+  }
+});
