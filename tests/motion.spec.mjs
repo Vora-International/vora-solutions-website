@@ -110,11 +110,12 @@ test('the headline is selected, then typed letter by letter', async ({ page }) =
     const line = document.getElementById('r1');
     window.typed = new Set();
     new MutationObserver(() => {
+      if (line.matches('.sel')) window.picked ??= line.textContent;
       if (line.querySelector('.cur')) window.typed.add(line.querySelectorAll('b.y').length);
     }).observe(line, { childList: true, subtree: true, attributes: true });
   });
-  await page.locator('#r1.sel').waitFor({ timeout: 9000 });
-  expect(await page.locator('#r1').textContent()).toBe(first);
+  await page.waitForFunction(() => window.picked, null, { timeout: 15_000 });
+  expect(await page.evaluate(() => window.picked)).toBe(first);
   await page.waitForFunction(() => window.typed.size && !document.querySelector('#r1 .cur'));
   const steps = await page.evaluate(() => [...window.typed]);
   expect(steps.length).toBeGreaterThan(2);
@@ -422,4 +423,20 @@ test('there are always words on screen, from the headline to the last thing', as
     });
     expect(shown, `words at ${step.toFixed(1)}`).toBeGreaterThan(4);
   }
+});
+
+test('the typing line only ever appears next to the headline', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.stray = 0;
+    const look = () => {
+      const line = document.querySelector('#hc .caw')?.getBoundingClientRect();
+      const words = document.getElementById('rt')?.getBoundingClientRect();
+      if (line && words && line.left > 0 && line.top > words.bottom + 5) window.stray++;
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await page.goto('/');
+  await page.waitForFunction(() => document.querySelector('.caw.idle'));
+  expect(await page.evaluate(() => window.stray)).toBe(0);
 });

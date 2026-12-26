@@ -657,10 +657,12 @@ if (matchMedia('(hover:none)').matches && !calm.matches) {
 const sleep = (t) => new Promise((r) => setTimeout(r, t)),
   letters = async (el, live, total) => {
     const U = all('b,.wph,.chp', el).filter(
-        (x) => !x.closest('.kp') && (x.tagName !== 'B' || !x.closest('.wph,.chp')),
+        (x) => !x.closest('.kp,.sr') && (x.tagName !== 'B' || !x.closest('.wph,.chp')),
       ),
       k = document.createElement('i');
     k.className = 'caw';
+    // Out of sight until it has a place next to a letter.
+    k.style.left = '-99em';
     el.append(k);
     const box = () => el.getBoundingClientRect(),
       step = Math.max(8, Math.min(30, total / U.length));
@@ -715,9 +717,7 @@ if (!calm.matches && 'IntersectionObserver' in window) {
     h.setAttribute('aria-label', h.textContent.replace(/\s+/g, ' ').trim());
     split(h);
     // The first two words, and the first word of each headline line, are never hidden.
-    all('.twd', h).forEach(
-      (w, i) => (i < 2 || w.parentElement.matches('.l1,.l2')) && w.classList.add('kp'),
-    );
+    all('.twd', h).forEach((w, i) => (i < 2 || !w.previousElementSibling) && w.classList.add('kp'));
     h.classList.add('tyh', 'typing');
     await sleep(120);
     await letters(h, () => true, 560);

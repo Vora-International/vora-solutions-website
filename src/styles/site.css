@@ -5232,3 +5232,9 @@ h1:focus-visible {
     box-shadow: 0 0 10px 6px #fff;
   }
 }
+@media (min-width: 481px) and (max-width: 620px) {
+  .rt .l1 {
+    display: inline-flex;
+    gap: 0.2em;
+  }
+}
