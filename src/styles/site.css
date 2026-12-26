@@ -5325,3 +5325,12 @@ h1.sr {
     width: 25svh;
   }
 }
+/* a long list of parts scrolls inside the screen, so the last one can always be reached */
+@media (min-width: 861px) {
+  .lgb aside {
+    max-height: calc(100vh - 116px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+}

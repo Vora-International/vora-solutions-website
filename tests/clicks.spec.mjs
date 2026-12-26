@@ -218,3 +218,15 @@ test('the footer brand kit link opens Brandfetch in a new tab', async ({ page, c
   await tab.waitForLoadState();
   expect(tab.url()).toBe('https://brandfetch.com/vorainternational.com');
 });
+
+test('every part of the client terms can be reached on a small laptop', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 640 });
+  await go(page, 'client-terms');
+  const list = page.locator('.lgb aside button');
+  for (let i = 0; i < (await list.count()); i++) {
+    await page.evaluate(() => scrollTo({ top: 900, behavior: 'instant' }));
+    const name = await list.nth(i).innerText();
+    await list.nth(i).click();
+    await expect(page.locator('.lgx h2', { hasText: name }).first()).toBeInViewport();
+  }
+});
