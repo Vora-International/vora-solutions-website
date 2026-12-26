@@ -1,26 +1,21 @@
-import { readdirSync } from 'node:fs';
 import { INFO, PAGES, answerCookies, expect, go, test, opensCalendly } from './helpers.mjs';
 
-test('works offline after one visit, pictures too', async ({ page, context }) => {
+test('every page can be read offline after one visit', async ({ page, context }) => {
   await answerCookies(page);
   await page.goto('/');
-  const saved = () =>
-    page.evaluate(async () => {
+  const saved = (part) =>
+    page.evaluate(async (part) => {
       const [key] = await caches.keys();
       if (!key) return 0;
       const all = await (await caches.open(key)).keys();
-      return all.filter((r) => r.url.includes('/img/')).length;
-    });
-  await expect.poll(saved, { timeout: 40_000 }).toBe(readdirSync('public/img').length);
+      return all.filter((r) => r.url.includes(part)).length;
+    }, part);
+  await expect.poll(() => saved('/work/'), { timeout: 40_000 }).toBe(8);
+  // A visitor pays for data: pictures of pages they never open are not downloaded.
+  expect(await saved('/img/')).toBeLessThan(30);
   await context.setOffline(true);
   await page.reload();
   for (const name of PAGES) await go(page, name);
-  await go(page, 'work-brandables');
-  const pictures = page.locator('.page.on img');
-  for (let i = 0; i < (await pictures.count()); i++) {
-    await pictures.nth(i).scrollIntoViewIfNeeded();
-    await expect.poll(() => pictures.nth(i).evaluate((e) => e.naturalWidth)).toBeGreaterThan(0);
-  }
   await go(page, 'contact');
   await page.getByRole('textbox', { name: /^Name/ }).fill('Sam');
   await page.getByRole('textbox', { name: /^Email/ }).fill('sam@example.com');

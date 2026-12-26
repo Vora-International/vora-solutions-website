@@ -338,3 +338,34 @@ test('a keyboard alone can open the calendar', async ({ page }) => {
   }
   throw new Error('The call button was not reached in 30 tabs');
 });
+
+test('client results move sideways and every one can be reached', async ({ page }) => {
+  await page.goto('/');
+  for (let i = 0; i < 4; i++) {
+    await page.evaluate((i) => {
+      const box = document.getElementById('hzs');
+      const top = box.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: top + ((box.offsetHeight - innerHeight) * i) / 3, behavior: 'instant' });
+    }, i);
+    const item = page.locator('.hzi').nth(i);
+    await expect
+      .poll(() =>
+        item.locator('.hzt').evaluate((e) => {
+          const r = e.getBoundingClientRect();
+          return r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 60 && r.bottom < innerHeight;
+        }),
+      )
+      .toBe(true);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('the headline never goes blank after it is typed', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => document.querySelector('.caw.idle'));
+  const hidden = await page.evaluate(
+    () =>
+      [...document.querySelectorAll('#rt b')].filter((b) => getComputedStyle(b).opacity < 1).length,
+  );
+  expect(hidden).toBe(0);
+});

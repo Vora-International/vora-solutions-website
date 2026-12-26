@@ -38,7 +38,7 @@ const small = (html) =>
     if (!images.has(`${file}-640.webp`)) return tag;
     const width = tag.match(/width="(\d+)"/)[1];
     const thumbnail = /class="p[ab]1"|class=""/.test(tag);
-    const sizes = thumbnail ? '320px' : '(max-width: 760px) 100vw, 50vw';
+    const sizes = thumbnail ? '320px' : '(max-width: 760px) 150vw, 50vw';
     const set = `/img/${file}-640.webp 640w, /img/${file}.webp ${width}w`;
     const lazy = tag.includes('loading=') || !thumbnail ? '' : ' loading="lazy"';
     return tag.replace('<img', `<img srcset="${set}" sizes="${sizes}"${lazy}`);
@@ -115,7 +115,7 @@ const group = (title, test) =>
     .map((page) => `- [${page.title}](${site.url}${page.path}): ${page.description}`)
     .join('\n')}\n`;
 out['llms.txt'] = [
-  `# ${site.name}\n\n> ${site.summary}\n\nContact: ${site.email}, phone and WhatsApp ${site.phone}\n`,
+  `# ${site.name}\n\n> ${site.summary}\n\nContact: ${site.email}, phone and WhatsApp ${site.phone}\n\nBased in Nairobi, Kenya. Works online with clients anywhere.\n`,
   group('Services', (path) => path.startsWith('/services')),
   group('Work', (path) => path.startsWith('/work')),
   group('More', (path) => !/^\/(services|work)/.test(path)),
@@ -128,8 +128,7 @@ out[jsFile] = js;
 out['sw.js'] = worker
   .replace('__VERSION__', hash(Object.values(out).join('')))
   .replace('__SHELL__', JSON.stringify(shell))
-  .replace('__PAGES__', JSON.stringify(addresses))
-  .replace('__IMAGES__', JSON.stringify([...images].sort().map((f) => `/img/${f}`)));
+  .replace('__PAGES__', JSON.stringify(addresses));
 
 await rm('dist', { recursive: true, force: true });
 await cp('public', 'dist', { recursive: true });

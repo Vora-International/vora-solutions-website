@@ -2,7 +2,6 @@
 const CACHE = 'vora-__VERSION__';
 const SHELL = __SHELL__;
 const PAGES = __PAGES__;
-const IMAGES = __IMAGES__;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -28,7 +27,7 @@ self.addEventListener('message', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE);
-      for (const url of [...PAGES, ...IMAGES]) {
+      for (const url of PAGES) {
         if (!(await cache.match(url))) await cache.add(url).catch(() => {});
       }
     })(),

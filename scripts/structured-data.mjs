@@ -40,6 +40,8 @@ export const structuredData = ({ name, page, pages, site, html }) => {
           email: site.email,
           url: `${site.url}/book-a-call`,
         },
+        areaServed: [{ '@type': 'Country', name: 'Kenya' }, 'Worldwide'],
+        address: { '@type': 'PostalAddress', addressLocality: 'Nairobi', addressCountry: 'KE' },
         logo: `${site.url}/apple-touch-icon.png`,
         description: site.summary,
         disambiguatingDescription: 'Software and web studio: websites, ERP, POS and integrations',
@@ -62,6 +64,7 @@ export const structuredData = ({ name, page, pages, site, html }) => {
       name: page.title,
       description: page.description,
       url: address,
+      areaServed: [{ '@type': 'Country', name: 'Kenya' }, 'Worldwide'],
       provider: { '@type': 'Organization', ...company, name: site.name, url: `${site.url}/` },
     });
   const parent = page.path.match(/^\/(services|work)\//)?.[1];
@@ -74,6 +77,16 @@ export const structuredData = ({ name, page, pages, site, html }) => {
         name: ['Home', parent === 'work' ? 'Work' : 'Services', page.title][i],
         item: site.url + step.path,
       })),
+    });
+  const client = parent === 'work' && html.match(/<a class="b" href="(https:[^"]+)"/)?.[1];
+  if (client)
+    graph.push({
+      '@type': 'CreativeWork',
+      name: page.title,
+      abstract: page.description,
+      url: address,
+      creator: { '@type': 'Organization', ...company, name: site.name, url: `${site.url}/` },
+      about: { '@type': 'WebSite', name: page.title.split(':')[0], url: client },
     });
   const questions = [
     ...html.matchAll(/<details[^>]*>\s*<summary[^>]*>(.*?)<\/summary>\s*<p[^>]*>(.*?)<\/p>/gs),

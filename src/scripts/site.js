@@ -182,6 +182,66 @@ addEventListener('click', (e) => {
   scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
 });
 document.documentElement.classList.add('js');
+// Results in very large text, moved sideways by the scroll. Lists grow as you reach each line.
+if (matchMedia('(prefers-reduced-motion:no-preference) and (scripting:enabled)').matches) {
+  const side = document.querySelector('#hzs'),
+    grow = all('.opl li');
+  let track, items, far, tick;
+  const paint = () => {
+    tick = 0;
+    const H = innerHeight;
+    if (side) {
+      const box = side.getBoundingClientRect();
+      if (box.top < H && box.bottom > 0) {
+        const t = Math.min(1, Math.max(0, -box.top / (box.height - H)));
+        track.style.transform = `translate3d(${-t * far}px,0,0)`;
+        items.forEach((e) => {
+          const r = e.getBoundingClientRect(),
+            d = Math.min(1, Math.abs(r.left - items[0].offsetLeft) / innerWidth);
+          e.style.setProperty('--z', (1 - 0.3 * d).toFixed(3));
+        });
+      }
+    }
+    grow.forEach((e) => {
+      const r = e.getBoundingClientRect();
+      if (r.bottom < -80 || r.top > H + 80) return;
+      const d = Math.min(1, Math.abs((r.top + r.height / 2) / H - 0.46) / 0.3);
+      e.style.setProperty('--f', ((1 - d) * (1 - d)).toFixed(3));
+    });
+  };
+  const queue = () => (tick ||= requestAnimationFrame(paint));
+  const fit = () => {
+    if (side) {
+      track = side.querySelector('.hzl');
+      items = [...track.children];
+      far = track.scrollWidth - innerWidth;
+      side.style.height = far * 0.9 + innerHeight + 'px';
+      // The keyboard reaches a result that is still off the screen: bring it in.
+      items.forEach((e, i) => {
+        e.firstElementChild.onfocus = () => {
+          if (!e.firstElementChild.matches(':focus-visible')) return;
+          side.querySelector('.hzv').scrollLeft = 0;
+          const top = side.getBoundingClientRect().top + scrollY;
+          scrollTo({
+            top: top + ((side.offsetHeight - innerHeight) * i) / (items.length - 1),
+            behavior: 'instant',
+          });
+        };
+      });
+    }
+    paint();
+  };
+  if (side) side.classList.add('move');
+  grow.forEach((e) => e.classList.add('gro'));
+  fit();
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', fit);
+  addEventListener('load', fit);
+}
+// A picture that does not arrive leaves clean space, not a broken icon.
+const lost = (x) => x.classList.add('lost');
+addEventListener('error', (e) => e.target.tagName === 'IMG' && lost(e.target), true);
+all('img').forEach((x) => x.complete && !x.naturalWidth && x.loading !== 'lazy' && lost(x));
 {
   // The header hides its button while another call button is on screen.
   const seen = new Set(),
@@ -199,9 +259,9 @@ document.documentElement.classList.add('js');
 if (cur === 'home' && !calm.matches) {
   const R = [
       ['losing visitors.', 'a clear website.'],
-      ['losing files.', 'one system for it.'],
+      ['losing files.', 'one system.'],
       ['counting tills.', 'a point of sale.'],
-      ['sharing passwords.', 'your own sign-in.'],
+      ['sharing passwords.', 'a safe sign-in.'],
     ],
     E = 'cubic-bezier(.3,.9,.25,1)',
     paper = all('.osp'),
@@ -219,7 +279,7 @@ if (cur === 'home' && !calm.matches) {
     const w = el.offsetWidth,
       k = document.createElement('i'),
       o = document.createElement('span');
-    o.className = 'ro';
+    o.className = 'ro now';
     o.innerHTML = [...t].map((c) => (c === ' ' ? ' ' : '<b>' + c + '</b>')).join('');
     el.classList.remove('sel');
     el.replaceChildren(o);
@@ -332,7 +392,7 @@ if (
   const size = () => {
     W = stage.clientWidth;
     H = stage.clientHeight;
-    tall = W < 900;
+    tall = W < 900 && H >= 520;
     lie = tall ? TALL : WIDE;
     top = box.getBoundingClientRect().top + scrollY;
     pitch = (box.offsetHeight - H) / LAST;
@@ -344,16 +404,16 @@ if (
     low = tall ? cta.offsetTop + cta.offsetHeight + 16 - H / 2 : -9999;
     paper.forEach((s) => (s.up = mid - s.el.firstElementChild.getBoundingClientRect().top));
     cx = tall ? W / 2 : W * 0.7;
-    cy = tall ? head + (H - head - 90) / 2 : H * 0.53;
-    const wide = tall ? W - 40 : Math.min(W * 0.5, 760),
-      high = tall ? H - head - 96 : Math.min(H * 0.72, 720);
+    cy = tall ? head + (H - head - 90) / 2 : H < 520 ? 40 + H / 2 : H * 0.53;
+    const wide = tall ? W - 40 : Math.min(W * 0.5, W > 2000 ? 1080 : 760),
+      high = tall ? H - head - 96 : H < 520 ? H - 110 : Math.min(H * 0.72, W > 2000 ? 960 : 720);
     photo.forEach((q) => {
       if (q.name === 'cable') {
         // The cable crosses the whole screen, under its words.
-        q.h = tall ? 170 : Math.min(H * 0.42, 340);
+        q.h = tall ? 170 : Math.min(H * (H < 520 ? 0.32 : 0.42), 340);
         q.w = q.h * SHAPE.cable;
         q.ax = W / 2;
-        q.ay = tall ? cy : H * 0.7;
+        q.ay = tall ? cy : H * (H < 520 ? 0.78 : 0.7);
       } else {
         const [a, b] = ROOM[q.name];
         q.w = Math.min(wide * a, high * b * SHAPE[q.name]);

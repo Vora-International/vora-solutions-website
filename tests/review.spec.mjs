@@ -61,7 +61,7 @@ test('each service can be picked, shows its tools and leads to its page', async 
     await expect(page.locator('.sx.on')).toHaveCount(1);
     await expect(button).toBeInViewport();
     expect(await service.locator('.tus li').count()).toBeGreaterThan(0);
-    await expect(service).toContainText('We use these tools, and many more.');
+    await expect(service).toContainText(/We use these tools, and many more\.|Our main tool\./);
     const link = service.getByRole('link');
     await link.click();
     await expect(page).toHaveURL(/\/services\/./);

@@ -1,12 +1,12 @@
 {
   "home": {
     "path": "/",
-    "title": "Vora International: websites, ERP, POS and integrations",
-    "description": "Vora builds websites, ERP systems, points of sale and the links between them. One team, from the first call to long after launch."
+    "title": "Websites, ERP and POS systems in Kenya | Vora International",
+    "description": "Vora builds websites, online shops, ERP and point of sale systems for organisations in Kenya and abroad. One team, from plan to support."
   },
   "about": {
     "path": "/about",
-    "title": "About Vora: how we work",
+    "title": "About Vora: software and web studio in Nairobi",
     "description": "Vora builds websites, ERP, POS and integrations for growing organisations in any field. The plan comes before the work, and we stay after launch."
   },
   "services": {
@@ -16,23 +16,23 @@
   },
   "service-websites": {
     "path": "/services/websites-and-shops",
-    "title": "Websites and online shops",
+    "title": "Website design and online shops in Kenya",
     "description": "A website or online shop that says what you do, loads fast and works on a phone. Planned, written, designed and built by one team."
   },
   "service-systems": {
     "path": "/services/erp-systems",
-    "title": "ERP systems on ERPNext and Frappe",
-    "description": "Sales, stock, finance, HR and production in one place. We set up ERPNext around how your team already works, then train them."
+    "title": "ERPNext and ERP systems in Kenya",
+    "description": "Sales, stock, finance, HR and production in one place. We set up ERPNext around how your team in Kenya works, then train them."
   },
   "service-pos": {
     "path": "/services/point-of-sale",
-    "title": "Point of sale (POS) systems",
-    "description": "Sell at the counter while stock and accounts update with each sale. We set up the POS, link it to your system and train the staff."
+    "title": "POS systems in Kenya, linked to stock",
+    "description": "Sell at the counter while stock and accounts update with each sale. Cash, card and mobile money, set up by one team."
   },
   "service-links": {
     "path": "/services/integrations",
-    "title": "API integrations between your apps",
-    "description": "Your apps share data, so nobody types it twice. We link shops, payments, accounting, messaging and ERP systems through their APIs."
+    "title": "Mobile money, eTIMS and API integrations",
+    "description": "Your apps share data, so nobody types it twice. We link payments, eTIMS tax invoices, messages, shops and ERP systems."
   },
   "service-booking": {
     "path": "/services/booking-and-payments",

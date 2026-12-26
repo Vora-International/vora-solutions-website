@@ -43,6 +43,7 @@ test('the facts for search and AI tools are valid and visible on the page', asyn
   }
   console.log(`    ${JSON.stringify(kinds)}`);
   expect(kinds.Service).toBe(12);
+  expect(kinds.CreativeWork).toBe(8);
   expect(kinds.FAQPage).toBeGreaterThanOrEqual(12);
 });
 
