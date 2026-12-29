@@ -2,7 +2,7 @@
   "home": {
     "path": "/",
     "title": "Websites, ERP and POS systems in Kenya | Vora International",
-    "description": "Vora builds websites, online shops, ERP and point of sale systems for organisations in Kenya and abroad. One team, from plan to support."
+    "description": "Win customers online and run sales, stock and staff from one system. Websites, shops, ERP and POS by one Nairobi team. Book a free 30-minute call."
   },
   "products": {
     "path": "/products",
@@ -17,72 +17,72 @@
   "about": {
     "path": "/about",
     "title": "About: a Nairobi software and web studio",
-    "description": "Vora builds websites, ERP, POS and integrations for growing organisations in any field. The plan comes before the work, and we stay after launch."
+    "description": "The Nairobi studio behind websites, ERP, POS and integrations for growing organisations. You see the plan first and you own what we build."
   },
   "services": {
     "path": "/services",
     "title": "Services: websites, ERP, POS and support",
-    "description": "Everything Vora builds and looks after: websites, shops, ERP, point of sale, integrations, AI, dashboards, search, design, video and security."
+    "description": "Sell online, get paid, be found and see every number on one page. Websites, ERP, POS, integrations, AI, design and support by one team."
   },
   "service-websites": {
     "path": "/services/websites-and-shops",
     "title": "Website design and online shops in Kenya",
-    "description": "A website or online shop that says what you do, loads fast and works on a phone. Planned, written, designed and built by one team."
+    "description": "A website as good as your work, that makes it easy to buy, book or call. Fast, made for phones, written and built by one Nairobi team."
   },
   "service-systems": {
     "path": "/services/erp-systems",
     "title": "ERPNext and ERP systems in Kenya",
-    "description": "Sales, stock, finance, HR and production in one place. We set up ERPNext around how your team in Kenya works, then train them."
+    "description": "See sales, stock, finance, HR and production in one place. ERPNext set up around how your team in Kenya works, with training for each role."
   },
   "service-pos": {
     "path": "/services/point-of-sale",
     "title": "POS systems in Kenya, linked to stock",
-    "description": "Sell at the counter while stock and accounts update with each sale. Cash, card and mobile money, set up by one team."
+    "description": "Sell at the counter and watch stock and accounts update with each sale. Cash, card and mobile money, set up by one team in Kenya."
   },
   "service-links": {
     "path": "/services/integrations",
     "title": "Mobile money, eTIMS and API integrations",
-    "description": "Your apps share data, so nobody types it twice. We link payments, eTIMS tax invoices, messages, shops and ERP systems."
+    "description": "Enter it once and all your apps have it. We link mobile money, eTIMS tax invoices, WhatsApp, online shops and ERP systems."
   },
   "service-booking": {
     "path": "/services/booking-and-payments",
     "title": "Online booking and payments",
-    "description": "Customers pick a time and pay online. You see both in one list. We build the booking page and link it to your calendar and accounts."
+    "description": "Take bookings and payments day and night. Customers pick a time and pay online. You see both in one list, linked to your calendar."
   },
   "service-ai": {
     "path": "/services/ai-and-automation",
     "title": "AI assistants and automation",
-    "description": "Assistants that answer, sort and draft, with a person in charge. We find the dull work in your day and automate it safely."
+    "description": "Quick answers for your customers and more of the day for your team. AI assistants that answer, sort and draft, with a person in charge."
   },
   "service-data": {
     "path": "/services/dashboards-and-reports",
     "title": "Business dashboards and reports",
-    "description": "See the whole business on one page. We bring sales, stock and finance numbers together in dashboards that update by themselves."
+    "description": "Know how the business is doing before your first meeting. Sales, stock and finance on one page that updates by itself."
   },
   "service-found": {
     "path": "/services/search-and-ai-visibility",
     "title": "SEO, AEO, GEO and Google Business Profile",
-    "description": "Be found on Google, in answer boxes and in AI chats. SEO, AEO, GEO, Google Business Profile, Analytics and Search Console by one team."
+    "description": "Be easy to find when people search. SEO, AEO, GEO and Google Business Profile by one team, with a report you can read every month."
   },
   "service-brand": {
     "path": "/services/brand-and-design",
     "title": "Brand, logo and interface design",
-    "description": "A logo, colours and screens that people remember. Brand identity, interface design, print and social media templates."
+    "description": "Look like the business people remember. Logo, colours, screens, print and social media templates that match, with one guide to use them."
   },
   "service-media": {
     "path": "/services/photo-and-video",
     "title": "Photography, video and copywriting",
-    "description": "Real pictures of your people, products and place. Photography, brand films, product photos and clear words for your website."
+    "description": "Show people your real team, products and place. Photography, brand films, product photos and clear words for your website."
   },
   "service-sec": {
     "path": "/services/cybersecurity",
     "title": "Cybersecurity checks and training",
-    "description": "Close the easy doors before someone finds them. Security checks, safer sign-in, access rights, security testing and staff training."
+    "description": "Keep customer, staff and payment details safe. Security checks, stronger sign-in, access for each role and staff training."
   },
   "service-care": {
     "path": "/services/care-plans",
     "title": "Website and system care plans",
-    "description": "Someone to call after launch. Hosting, backups, updates, repairs and small changes for your website or business system."
+    "description": "Someone who answers after launch. Hosting, backups, updates, repairs and small changes for your website or business system."
   },
   "work": {
     "path": "/work",
@@ -132,7 +132,7 @@
   "contact": {
     "path": "/book-a-call",
     "title": "Book a free 30-minute call",
-    "description": "Choose a time for a free 30-minute call with Vora, or write to us about the work that takes too long. We reply within one working day."
+    "description": "Pick a time for a free 30-minute call. Show us the work you want done faster and hear how we would do it. We reply within one working day."
   },
   "track": {
     "path": "/track-a-project",

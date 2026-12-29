@@ -378,13 +378,13 @@ addEventListener('load', missed);
     );
   calls.forEach((b) => eye.observe(b));
 }
-// home: the headline names a problem, and the scrap of paper about it lifts
+// home: the headline names a gain, and the scrap of paper about it lifts
 if (cur === 'home' && !calm.matches) {
   const R = [
-      ['losing visitors.', 'a clear website.'],
-      ['losing files.', 'one system.'],
-      ['counting tills.', 'a point of sale.'],
-      ['sharing passwords.', 'a safe sign-in.'],
+      ['visitors', 'customers.'],
+      ['paper files', 'one system.'],
+      ['daily sales', 'clear numbers.'],
+      ['passwords', 'a safe sign-in.'],
     ],
     E = 'cubic-bezier(.3,.9,.25,1)',
     paper = all('.osp'),

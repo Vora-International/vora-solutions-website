@@ -26,7 +26,7 @@ test('a customer sends a message', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Phone or WhatsApp' }).fill('+254 700 000 000');
   await page.getByRole('textbox', { name: 'Company or organisation' }).fill('Hill & Co');
   await page
-    .getByRole('textbox', { name: 'What slows you down' })
+    .getByRole('textbox', { name: 'What would you like done faster' })
     .fill('Fees are on paper.\nReports take a week.');
   await send(page);
   await expect(page.getByRole('heading', { name: 'One last step: press send' })).toBeInViewport();
@@ -140,9 +140,9 @@ test('nobody can break the form with code, emoji or a very long text', async ({ 
   expect(await page.locator('#bt img, #bt script').count()).toBe(0);
   expect(await page.evaluate(() => window.hacked)).toBeUndefined();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.getByRole('textbox', { name: 'What slows you down' }).fill('');
+  await page.getByRole('textbox', { name: 'What would you like done faster' }).fill('');
   await page
-    .getByRole('textbox', { name: 'What slows you down' })
+    .getByRole('textbox', { name: 'What would you like done faster' })
     .pressSequentially('a'.repeat(10));
   await expect(page.locator('#bd')).toBeHidden();
 });

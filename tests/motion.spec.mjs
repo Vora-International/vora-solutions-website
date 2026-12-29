@@ -25,7 +25,7 @@ test('the headline shows four messages, and each lights up its own paper', async
       wide: document.documentElement.scrollWidth > innerWidth,
     }));
     expect(now.wide).toBe(false);
-    if (!now.busy) seen.set(`Stop ${now.a} Get ${now.b}`, now.paper);
+    if (!now.busy) seen.set(`Turn ${now.a} into ${now.b}`, now.paper);
     await page.waitForTimeout(150);
   }
   expect(seen.size).toBe(4);
@@ -433,9 +433,7 @@ test('the heading for Google and screen readers is one fixed sentence', async ({
 test('the turning headline is whole from the first moment', async ({ page }) => {
   await page.goto('/');
   for (let i = 0; i < 15; i++) {
-    expect(await page.locator('#rt').innerText()).toMatch(
-      /Stop\s+losing visitors\.\s+Get\s+a clear website\./,
-    );
+    expect(await page.locator('#rt').innerText()).toMatch(/Turn\s+visitors\s+into\s+customers\./);
     await page.waitForTimeout(100);
   }
 });
@@ -445,12 +443,7 @@ test('all four headline messages show whole words and move nothing else', async 
   await page.goto('/');
   const seen = new Set();
   const heights = new Set();
-  for (const words of [
-    'losing visitors.',
-    'losing files.',
-    'counting tills.',
-    'sharing passwords.',
-  ]) {
+  for (const words of ['visitors', 'paper files', 'daily sales', 'passwords']) {
     await page.waitForFunction(
       (words) =>
         document.getElementById('r1').textContent.trim() === words &&

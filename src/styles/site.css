@@ -5505,3 +5505,20 @@ h1.sr {
     gap: 28px;
   }
 }
+/* the headline is two short lines on a phone */
+@media (max-width: 480px) {
+  .hc .hl {
+    font-size: 10.6vw;
+  }
+  .rt .l1,
+  .rt .l2 {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 0.22em;
+    white-space: nowrap;
+  }
+  .rt .l2 #r2 {
+    width: auto;
+  }
+}
