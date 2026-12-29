@@ -3565,20 +3565,12 @@ a.adr:hover {
   letter-spacing: 0;
   overflow: visible;
 }
-.fmin .fm2 {
-  gap: 6px 34px;
-  margin-top: clamp(56px, 7vw, 110px);
-  font-size: 18px;
-}
 .fmin .fm2 a {
   color: #fff;
   padding: 9px 0;
   text-decoration: none;
   font-size: 18px;
   background: none;
-}
-.fmin .fm2 a:last-child {
-  margin-left: auto;
 }
 .fmin .fm2 a:hover,
 .fmin .fm3 a:hover,
@@ -3621,16 +3613,6 @@ a.adr:hover {
 @media (max-width: 620px) {
   .fmin .tgl {
     font-size: clamp(44px, 14.6vw, 64px);
-  }
-  .fmin .fm2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2px 20px;
-    margin-top: 52px;
-  }
-  .fmin .fm2 a:last-child {
-    margin: 8px 0 0;
-    grid-column: 1/-1;
   }
   .fmin .fm3 {
     margin-top: 28px;
@@ -3724,18 +3706,6 @@ h1:focus-visible {
 }
 
 /* phone and WhatsApp */
-.fmin .fct {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 30px;
-  margin-left: auto;
-}
-.fmin .fct a {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  margin: 0;
-}
 .fct svg,
 .now svg {
   width: 19px;
@@ -3798,13 +3768,6 @@ h1:focus-visible {
   }
 }
 @media (max-width: 620px) {
-  .fmin .fm2 .fct {
-    grid-column: 1/-1;
-    margin: 8px 0 0;
-    display: grid;
-    gap: 2px;
-    justify-items: start;
-  }
   .two,
   .two .b,
   .now .b {
@@ -5404,12 +5367,73 @@ h1.sr {
     grid-template-columns: 1fr;
   }
 }
-@media (min-width: 821px) and (max-width: 960px) {
-  .hd2 nav {
-    gap: 0;
+/* on a wide screen Products is in the footer only */
+@media (min-width: 821px) {
+  .hd2 nav > a.phn {
+    display: none;
   }
-  .hd2 nav > a:not(.b, .bkc) {
-    padding-inline: 9px !important;
-    font-size: 15px;
+}
+/* footer: three short columns, then the social links */
+.fcl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 44px clamp(32px, 5vw, 80px);
+  align-items: start;
+  margin-top: clamp(52px, 6vw, 96px);
+  padding-top: clamp(32px, 3.2vw, 46px);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.fcl nav.fm2 {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  align-items: start;
+  gap: 40px clamp(44px, 7.5vw, 124px);
+}
+.fcl .fm2 > div {
+  display: grid;
+  justify-items: start;
+}
+.fcl .fm2 p {
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: #9aa3b0;
+}
+.fcl .fm2 a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 0;
+  line-height: 1.35;
+}
+.fcl .sox {
+  margin-top: 0;
+}
+@media (max-width: 1100px) {
+  .fcl {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .fcl nav.fm2 {
+    grid-template-columns: 1fr 1fr;
+    gap: 34px 24px;
+  }
+  .fcl .fm2 > .fct {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 360px) {
+  .fcl .sox {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .fcl .sox a {
+    width: 44px;
+    height: 44px;
+  }
+  .bkc:not(.sm) .k1 {
+    left: 20px;
+    font-size: 14px;
   }
 }

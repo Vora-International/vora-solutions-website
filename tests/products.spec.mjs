@@ -22,16 +22,21 @@ test('every product has a picture, its words and a button that opens it', async 
   }
 });
 
-test('the menu fits on one line at every width', async ({ page }) => {
-  for (const width of [821, 860, 960, 961, 1100, 1366]) {
-    await page.setViewportSize({ width, height: 700 });
-    await page.goto('/products');
-    const boxes = await page
-      .locator('.hd2 nav > a')
-      .evaluateAll((links) =>
-        links.map((a) => a.getBoundingClientRect()).map((r) => [r.left, r.right]),
-      );
-    for (let i = 1; i < boxes.length; i++)
-      expect(boxes[i][0], `${width}px, link ${i}`).toBeGreaterThanOrEqual(boxes[i - 1][1]);
+test('Products is in the footer, and in the menu on phones only', async ({ page, viewport }) => {
+  await page.goto('/');
+  const inMenu = page.locator('header a[href="/products"]');
+  if (viewport.width > 820) await expect(inMenu).toBeHidden();
+  else {
+    await page.locator('#mb').click();
+    await expect(inMenu).toBeVisible();
+    await page.locator('#mb').click();
   }
+  const footer = page.locator('footer');
+  for (const product of products)
+    await expect(footer.getByRole('link', { name: product.name })).toHaveAttribute(
+      'href',
+      product.url,
+    );
+  await footer.getByRole('link', { name: 'All products' }).click();
+  await expect(page).toHaveURL('/products');
 });

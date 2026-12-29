@@ -67,7 +67,7 @@ test('every header, menu and footer link works', async ({ page }) => {
       if (area === 'header' && !(await link.isVisible())) {
         await page.keyboard.press('Escape');
         if (small && (await page.locator('nav.o').count())) await page.locator('#mb').click();
-        expect(await link.evaluate((e) => !!e.closest('.bkc, .nvm')), target).toBe(true);
+        expect(await link.evaluate((e) => !!e.closest('.bkc, .nvm, .phn')), target).toBe(true);
         continue;
       }
       await link.click();

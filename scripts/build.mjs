@@ -74,6 +74,10 @@ const block = ({ id, name, line, facts, note, url, picture }) => `<article class
 const withProducts = (html) =>
   html.replace(/<!-- products:.*?-->/s, products.map(block).join('\n'));
 
+const productLinks = products
+  .map((p) => `<a href="${p.url}" target="_blank" rel="noopener">${escape(p.name)}</a>`)
+  .join('');
+
 const out = {};
 for (const [name, page] of Object.entries(pages)) {
   const html = withProducts(await read(`src/pages/${name}.html`));
@@ -100,7 +104,7 @@ for (const [name, page] of Object.entries(pages)) {
     css: `/${cssFile}`,
     js: `/${jsFile}`,
     header: withNumbers(header),
-    footer: withNumbers(footer),
+    footer: withNumbers(footer).replace('{{products}}', productLinks),
     page: withNumbers(small(html)),
   };
   const file = page.path === '/' ? 'index.html' : `${page.path.slice(1)}.html`;
