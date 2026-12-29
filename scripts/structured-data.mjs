@@ -8,7 +8,7 @@ const text = (html) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-export const structuredData = ({ name, page, pages, site, html }) => {
+export const structuredData = ({ name, page, pages, products, site, html }) => {
   const address = site.url + page.path;
   const company = { '@id': `${site.url}/#company` };
   const graph = [
@@ -87,6 +87,23 @@ export const structuredData = ({ name, page, pages, site, html }) => {
       url: address,
       creator: { '@type': 'Organization', ...company, name: site.name, url: `${site.url}/` },
       about: { '@type': 'WebSite', name: page.title.split(':')[0], url: client },
+    });
+  if (name === 'products')
+    graph.push({
+      '@type': 'ItemList',
+      itemListElement: products.map((product, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': 'WebApplication',
+          name: product.name,
+          description: product.line,
+          url: product.url,
+          applicationCategory: 'BusinessApplication',
+          operatingSystem: 'Any',
+          creator: { '@type': 'Organization', ...company, name: site.name, url: `${site.url}/` },
+        },
+      })),
     });
   const questions = [
     ...html.matchAll(/<details[^>]*>\s*<summary[^>]*>(.*?)<\/summary>\s*<p[^>]*>(.*?)<\/p>/gs),

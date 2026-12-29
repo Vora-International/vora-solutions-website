@@ -4,6 +4,11 @@
     "title": "Websites, ERP and POS systems in Kenya | Vora International",
     "description": "Vora builds websites, online shops, ERP and point of sale systems for organisations in Kenya and abroad. One team, from plan to support."
   },
+  "products": {
+    "path": "/products",
+    "title": "Products: Halisi Spaces and Halisi Rent",
+    "description": "Products made by Vora: Halisi Spaces, for offices, godowns and shops in Nairobi, and Halisi Rent, for landlords who want to see who has paid."
+  },
   "about": {
     "path": "/about",
     "title": "About: a Nairobi software and web studio",

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "halisi-spaces",
+    "name": "Halisi Spaces",
+    "line": "Offices, godowns and shops in Nairobi. We visit each one before you see it.",
+    "facts": [
+      "We meet the owner and check the papers.",
+      "We search the title before a space is listed.",
+      "We visit again every 90 days."
+    ],
+    "note": "Early version. The spaces shown are examples.",
+    "url": "https://halisi-spaces.vercel.app/",
+    "picture": "product-halisi-spaces"
+  },
+  {
+    "id": "halisi-rent",
+    "name": "Halisi Rent",
+    "line": "For landlords. Your building on one screen, and every door shows who has paid.",
+    "facts": [
+      "Rent goes straight to your own paybill or till.",
+      "Tenants install nothing. They open one page.",
+      "You see who owes without opening a notebook."
+    ],
+    "note": "Early version. Free for the first five landlords.",
+    "url": "https://halisi-rent.vercel.app/",
+    "picture": "product-halisi-rent"
+  }
+]

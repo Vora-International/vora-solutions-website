@@ -9,8 +9,9 @@ const read = (path) => readFile(path, 'utf8');
 const hash = (text) => createHash('sha256').update(text).digest('hex').slice(0, 10);
 const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
 
-const [pages, site, layout, header, footer, rawCss, rawJs, worker] = await Promise.all([
+const [pages, products, site, layout, header, footer, rawCss, rawJs, worker] = await Promise.all([
   read('src/pages.json').then(JSON.parse),
+  read('src/products.json').then(JSON.parse),
   read('src/site.config.json').then(JSON.parse),
   read('src/layout.html'),
   read('src/partials/header.html'),
@@ -54,9 +55,28 @@ const numbers = {
 const withNumbers = (html) =>
   html.replace(/\{\{(phone|tel|whatsapp)\}\}/g, (_, key) => numbers[key]);
 
+// One block for each entry in src/products.json. To add a product, add an entry and its two pictures.
+const block = ({ id, name, line, facts, note, url, picture }) => `<article class="pd" id="${id}">
+  <a class="pdi" href="${url}" target="_blank" rel="noopener" aria-label="Open ${escape(name)}">
+    <picture>
+      <source media="(max-width: 760px)" srcset="/img/${picture}-phone.webp" />
+      <img src="/img/${picture}.webp" width="2060" height="1287" alt="" loading="lazy" />
+    </picture>
+  </a>
+  <div class="pdt">
+    <h2>${escape(name)}</h2>
+    <p class="pdl">${escape(line)}</p>
+    <ul>${facts.map((fact) => `<li>${escape(fact)}</li>`).join('')}</ul>
+    <p class="pdn">${escape(note)}</p>
+    <a class="b p" href="${url}" target="_blank" rel="noopener">Open ${escape(name)}</a>
+  </div>
+</article>`;
+const withProducts = (html) =>
+  html.replace(/<!-- products:.*?-->/s, products.map(block).join('\n'));
+
 const out = {};
 for (const [name, page] of Object.entries(pages)) {
-  const html = await read(`src/pages/${name}.html`);
+  const html = withProducts(await read(`src/pages/${name}.html`));
   if (!html.includes(`data-page="${name}"`))
     throw new Error(`${name}.html must contain data-page="${name}"`);
   const address = site.url + page.path;
@@ -76,7 +96,7 @@ for (const [name, page] of Object.entries(pages)) {
       .filter(Boolean)
       .join('\n    '),
     ga: escape(site.googleAnalyticsId),
-    data: open ? structuredData({ name, page, pages, site, html }) : '',
+    data: open ? structuredData({ name, page, pages, products, site, html }) : '',
     css: `/${cssFile}`,
     js: `/${jsFile}`,
     header: withNumbers(header),
@@ -93,7 +113,7 @@ const problems = [];
 for (const [file, html] of Object.entries(out)) {
   for (const [, link] of html.matchAll(/<a\b[^>]*href="(\/[^"#?]*)/g))
     if (!known.has(link)) problems.push(`${file}: link to missing page ${link}`);
-  for (const [, image] of html.matchAll(/src="\/img\/([^"]+)"/g))
+  for (const [, image] of html.matchAll(/src(?:set)?="\/img\/([^" ]+)"/g))
     if (!images.has(image)) problems.push(`${file}: missing picture ${image}`);
 }
 for (const key of ['title', 'description', 'path']) {
@@ -118,6 +138,7 @@ out['llms.txt'] = [
   `# ${site.name}\n\n> ${site.summary}\n\nContact: ${site.email}, phone and WhatsApp ${site.phone}\n\nBased in Nairobi, Kenya. Works online with clients anywhere.\n`,
   group('Services', (path) => path.startsWith('/services')),
   group('Work', (path) => path.startsWith('/work')),
+  `## Products\n\n${products.map((p) => `- [${p.name}](${p.url}): ${p.line} ${p.note}`).join('\n')}\n`,
   group('More', (path) => !/^\/(services|work)/.test(path)),
 ].join('\n');
 
