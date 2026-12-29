@@ -122,7 +122,7 @@ out['llms.txt'] = [
 ].join('\n');
 
 const addresses = Object.values(paths).sort();
-const shell = ['/', `/${cssFile}`, `/${jsFile}`, '/fonts/Geist-Variable.woff2', '/favicon.svg'];
+const shell = ['/', `/${cssFile}`, `/${jsFile}`, '/fonts/Geist-Latin.woff2', '/favicon.svg'];
 out[cssFile] = css;
 out[jsFile] = js;
 out['sw.js'] = worker
