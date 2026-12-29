@@ -5523,3 +5523,8 @@ h1.sr {
     width: auto;
   }
 }
+.fq summary h3 {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
