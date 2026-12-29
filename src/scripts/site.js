@@ -764,7 +764,8 @@ if (matchMedia('(hover:none)').matches && !calm.matches) {
   const d = document.createElement('dialog');
   d.className = 'lb';
   d.setAttribute('aria-label', 'Enlarged screen');
-  d.innerHTML = '<button class="b" type="button">Close</button><div><img alt=""></div><p></p>';
+  d.innerHTML =
+    '<button class="b" type="button">Close</button><div><img alt="Enlarged screen"></div><p></p>';
   document.body.append(d);
   const m = d.querySelector('img');
   d.firstChild.onclick = () => d.close();

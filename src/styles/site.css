@@ -4421,7 +4421,7 @@ h1:focus-visible {
   align-items: center;
   gap: clamp(9px, 1.6vw, 24px);
 }
-.cod b {
+.cod span {
   font-weight: 400;
   font-size: clamp(46px, 8vw, 120px);
   line-height: 1.2;
@@ -4431,10 +4431,10 @@ h1:focus-visible {
   letter-spacing: -0.05em;
   border-bottom: 2px solid #cfccc5;
 }
-.cod b:nth-child(3) {
+.cod span:nth-child(3) {
   margin-right: 0.22em;
 }
-.cod b:last-child {
+.cod span:last-child {
   border-color: var(--sig);
 }
 .obj.upt {
@@ -4492,7 +4492,7 @@ h1:focus-visible {
   width: min(100%, 420px);
   height: 100%;
 }
-.svx .cod b {
+.svx .cod span {
   font-size: clamp(42px, 5vw, 76px);
 }
 .svx .upt span {
