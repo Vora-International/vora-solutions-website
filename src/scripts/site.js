@@ -646,20 +646,21 @@ if (
     [seenW, seenH] = [innerWidth, innerHeight];
     fresh();
   });
-  // Twice the pixels for the close-ups, once the page is ready and the line allows it.
+  // Twice the pixels for the close-ups, once someone scrolls towards them and the line allows it.
+  const sharpen = () => {
+    const net = navigator.connection;
+    if (net?.saveData || /2g|3g/.test(net?.effectiveType || '')) return;
+    all('[data-big]').forEach(async (x) => {
+      const big = new Image();
+      big.src = x.dataset.big;
+      await big.decode().then(
+        () => (x.src = big.src),
+        () => {},
+      );
+    });
+  };
   addEventListener('load', () =>
-    setTimeout(() => {
-      const net = navigator.connection;
-      if (net?.saveData || /2g|3g/.test(net?.effectiveType || '')) return;
-      all('[data-big]').forEach(async (x) => {
-        const big = new Image();
-        big.src = x.dataset.big;
-        await big.decode().then(
-          () => (x.src = big.src),
-          () => {},
-        );
-      });
-    }, 2500),
+    scrollY > 0 ? sharpen() : addEventListener('scroll', sharpen, { once: true, passive: true }),
   );
   addEventListener('load', fresh);
   // The keyboard reaches a link that the scroll has not shown yet: go there.

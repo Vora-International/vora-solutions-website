@@ -39,10 +39,14 @@ const small = (html) =>
     if (!images.has(`${file}-640.webp`)) return tag;
     const width = tag.match(/width="(\d+)"/)[1];
     const thumbnail = /class="p[ab]1"|class=""/.test(tag);
-    const sizes = thumbnail ? '320px' : '(max-width: 760px) 150vw, 50vw';
+    const sizes =
+      tag.match(/data-sizes="([^"]+)"/)?.[1] ??
+      (thumbnail ? '320px' : '(max-width: 760px) 150vw, 50vw');
     const set = `/img/${file}-640.webp 640w, /img/${file}.webp ${width}w`;
     const lazy = tag.includes('loading=') || !thumbnail ? '' : ' loading="lazy"';
-    return tag.replace('<img', `<img srcset="${set}" sizes="${sizes}"${lazy}`);
+    return tag
+      .replace(/\s*data-sizes="[^"]+"/, '')
+      .replace('<img', `<img srcset="${set}" sizes="${sizes}"${lazy}`);
   });
 
 // The phone number is written once, in src/site.config.json.
@@ -61,7 +65,7 @@ const block = ({ id, name, line, picture }) => `<a class="pd" id="${id}" href="/
   <span class="pdi">
     <picture>
       <source media="(max-width: 760px)" srcset="/img/${picture}-phone.webp" />
-      <img src="/img/${picture}.webp" width="2060" height="1287" alt="" />
+      <img src="/img/${picture}.webp" width="2060" height="1287" alt="The ${escape(name)} website" />
     </picture>
   </span>
   <span class="pdt">
@@ -99,7 +103,15 @@ for (const [name, page] of Object.entries(pages)) {
       .join('\n    '),
     ga: escape(site.googleAnalyticsId),
     data: open ? structuredData({ name, page, pages, products, site, html }) : '',
-    css: `/${cssFile}`,
+    // The first page carries its styles, so it shows without waiting for a second file.
+    styles:
+      name === 'home' ? `<style>${css}</style>` : `<link rel="stylesheet" href="/${cssFile}" />`,
+    early:
+      name === 'home'
+        ? ['paper-folder', 'paper-note']
+            .map((file) => `<link rel="preload" href="/img/${file}.webp" as="image" />`)
+            .join('\n    ')
+        : '',
     js: `/${jsFile}`,
     header: withNumbers(header),
     footer: withNumbers(footer).replace('{{products}}', productLinks),
