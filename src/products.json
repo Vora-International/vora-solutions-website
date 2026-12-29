@@ -11,18 +11,5 @@
     "note": "Early version. The spaces shown are examples.",
     "url": "https://halisi-spaces.vercel.app/",
     "picture": "product-halisi-spaces"
-  },
-  {
-    "id": "halisi-rent",
-    "name": "Halisi Rent",
-    "line": "For landlords. Your building on one screen, and every door shows who has paid.",
-    "facts": [
-      "Rent goes straight to your own paybill or till.",
-      "Tenants install nothing. They open one page.",
-      "You see who owes without opening a notebook."
-    ],
-    "note": "Early version. Free for the first five landlords.",
-    "url": "https://halisi-rent.vercel.app/",
-    "picture": "product-halisi-rent"
   }
 ]

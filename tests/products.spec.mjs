@@ -35,8 +35,8 @@ test('Products is in the footer, and in the menu on phones only', async ({ page,
   for (const product of products)
     await expect(footer.getByRole('link', { name: product.name })).toHaveAttribute(
       'href',
-      product.url,
+      products.length === 1 ? '/products' : product.url,
     );
-  await footer.getByRole('link', { name: 'All products' }).click();
+  await footer.locator('a[href="/products"]').click();
   await expect(page).toHaveURL('/products');
 });

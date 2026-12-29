@@ -74,9 +74,13 @@ const block = ({ id, name, line, facts, note, url, picture }) => `<article class
 const withProducts = (html) =>
   html.replace(/<!-- products:.*?-->/s, products.map(block).join('\n'));
 
-const productLinks = products
-  .map((p) => `<a href="${p.url}" target="_blank" rel="noopener">${escape(p.name)}</a>`)
-  .join('');
+// In the footer: one product links to the products page; more are listed, with a link to all of them.
+const productLinks =
+  products.length === 1
+    ? `<a href="/products">${escape(products[0].name)}</a>`
+    : products
+        .map((p) => `<a href="${p.url}" target="_blank" rel="noopener">${escape(p.name)}</a>`)
+        .join('') + '<a href="/products">All products</a>';
 
 const out = {};
 for (const [name, page] of Object.entries(pages)) {
