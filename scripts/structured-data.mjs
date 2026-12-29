@@ -121,6 +121,11 @@ export const structuredData = ({ name, page, pages, products, site, html }) => {
         acceptedAnswer: { '@type': 'Answer', text: text(answer) },
       })),
     });
-  const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
-  return `<script type="application/ld+json">${json.replaceAll('<', '\\u003c')}</script>`;
+  // One block for each fact: some AI checkers skip facts that are grouped in one "@graph".
+  return graph
+    .map((fact) => {
+      const json = JSON.stringify({ '@context': 'https://schema.org', ...fact });
+      return `<script type="application/ld+json">${json.replaceAll('<', '\\u003c')}</script>`;
+    })
+    .join('\n    ');
 };

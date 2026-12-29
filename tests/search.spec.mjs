@@ -31,9 +31,12 @@ test('the facts for search and AI tools are valid and visible on the page', asyn
   const kinds = {};
   for (const name of listed) {
     await go(page, name);
-    const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+    const facts = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(
+      (fact) => JSON.parse(fact),
+    );
     const text = (await page.evaluate(() => document.body.textContent)).replace(/\s+/g, ' ');
-    for (const item of data['@graph']) {
+    for (const item of facts) {
+      expect(item['@context']).toBe('https://schema.org');
       kinds[item['@type']] = (kinds[item['@type']] || 0) + 1;
       for (const question of item.mainEntity || []) {
         expect(text).toContain(question.name);
