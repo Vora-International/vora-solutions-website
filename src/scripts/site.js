@@ -173,6 +173,42 @@ all('a', nav).forEach((l) => {
   if (t === location.pathname || (t !== '/' && location.pathname.startsWith(t + '/')))
     l.setAttribute('aria-current', 'page');
 });
+// Laptop menu: a soft pill glides to the link under the pointer, then back to the current page.
+{
+  const pill = document.createElement('i'),
+    links = all(':scope > a:not(.bkc)', nav);
+  pill.className = 'gl';
+  pill.setAttribute('aria-hidden', 'true');
+  nav.append(pill);
+  nav.classList.add('gld');
+  const go = (link) => {
+    const shown = pill.classList.contains('on');
+    pill.classList.toggle('on', !!link);
+    if (!link) return;
+    // Its first place is taken without gliding in from the side.
+    pill.classList.toggle('set', !shown);
+    pill.style.width = link.offsetWidth + 'px';
+    pill.style.transform = `translateX(${link.offsetLeft}px)`;
+  };
+  const rest = () => go(nav.querySelector('[aria-current]'));
+  links.forEach((link) => {
+    link.addEventListener('pointerenter', () => go(link));
+    link.addEventListener('focus', () => go(link));
+    link.addEventListener('blur', rest);
+  });
+  nav.addEventListener('pointerleave', rest);
+  addEventListener('resize', rest);
+  document.fonts.ready.then(rest);
+  rest();
+}
+// About, on a phone: the project in the middle of the screen gets the marker.
+if (cur === 'about' && matchMedia('(hover:none)').matches) {
+  const eye = new IntersectionObserver(
+    (seen) => seen.forEach((x) => x.target.classList.toggle('lit', x.isIntersecting)),
+    { rootMargin: '-50% 0px -50% 0px' },
+  );
+  all('.abp li a').forEach((link) => eye.observe(link));
+}
 addEventListener('click', (e) => {
   const l = e.target.closest('a[href^="/"]');
   if (!l || e.ctrlKey || e.metaKey || e.shiftKey || l.getAttribute('href') !== location.pathname)
