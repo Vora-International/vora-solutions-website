@@ -29,14 +29,3 @@ test('the menu pill rests on this page, glides to a link and comes back', async 
   await page.mouse.move(400, 500);
   await over('Work');
 });
-
-test('every project on the About page has its own line', async ({ page }) => {
-  await page.goto('/about');
-  const rows = page.locator('.abp li a');
-  await expect(rows).toHaveCount(10);
-  const boxes = await rows.evaluateAll((all) => all.map((a) => a.getBoundingClientRect().toJSON()));
-  for (let i = 1; i < boxes.length; i++)
-    expect(boxes[i].top).toBeGreaterThanOrEqual(boxes[i - 1].bottom - 1);
-  await rows.nth(6).scrollIntoViewIfNeeded();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
-});

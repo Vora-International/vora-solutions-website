@@ -4253,55 +4253,32 @@ h1:focus-visible {
   color: var(--gra);
   font-size: clamp(18px, 1.5vw, 21px);
 }
-/* one project on each line, with room around it */
 .abp ul {
   list-style: none;
   margin: 0;
   padding: 0;
-}
-.abp li a {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 4px 32px;
-  padding: clamp(11px, 1.15vw, 18px) 0;
-  color: var(--ink);
-  text-decoration: none;
-}
-.abn {
-  justify-self: start;
-  margin: 0 -0.12em;
-  padding: 0 0.12em;
-  font-size: clamp(27px, 3.9vw, 58px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0.55em;
+  font-size: clamp(25px, 3.9vw, 58px);
   letter-spacing: -0.045em;
   line-height: 1.22;
+}
+.abp a {
+  color: var(--ink);
+  text-decoration: none;
   overflow-wrap: anywhere;
   background: linear-gradient(#ffd0ba, #ffd0ba) no-repeat 0 0 / 0 100%;
-  transition:
-    background-size 0.38s var(--ease),
-    color 0.25s;
+  padding: 0 0.08em;
+  margin: 0 -0.08em;
+  transition: background-size 0.38s var(--ease);
 }
-.abd {
-  font-size: clamp(17px, 1.4vw, 21px);
-  color: var(--gra);
-  transition: color 0.25s;
+.abp ul:hover a:not(:hover) {
+  color: #858a92;
 }
-.abp li a:is(:hover, :focus-visible, .lit) .abn {
+.abp a:hover,
+.abp a:focus-visible {
   background-size: 100% 100%;
-}
-.abp li a:is(:hover, :focus-visible, .lit) .abd {
-  color: var(--ink);
-}
-@media (hover: hover) {
-  .abp ul:hover a:not(:hover) .abn {
-    color: #858a92;
-  }
-}
-@media (max-width: 760px) {
-  .abp li a {
-    grid-template-columns: 1fr;
-    padding: 13px 0;
-  }
 }
 .own {
   list-style: none;

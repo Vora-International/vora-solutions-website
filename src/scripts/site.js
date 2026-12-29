@@ -201,14 +201,6 @@ all('a', nav).forEach((l) => {
   document.fonts.ready.then(rest);
   rest();
 }
-// About, on a phone: the project in the middle of the screen gets the marker.
-if (cur === 'about' && matchMedia('(hover:none)').matches) {
-  const eye = new IntersectionObserver(
-    (seen) => seen.forEach((x) => x.target.classList.toggle('lit', x.isIntersecting)),
-    { rootMargin: '-50% 0px -50% 0px' },
-  );
-  all('.abp li a').forEach((link) => eye.observe(link));
-}
 addEventListener('click', (e) => {
   const l = e.target.closest('a[href^="/"]');
   if (!l || e.ctrlKey || e.metaKey || e.shiftKey || l.getAttribute('href') !== location.pathname)
