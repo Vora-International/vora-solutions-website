@@ -28,7 +28,7 @@ Open <http://localhost:4173>. After an edit, stop the server and run `npm start`
 ## What is inside
 
 - **Plain HTML, CSS and JavaScript.** No framework. A short build script joins the parts and makes them small.
-- **A real address for each of the 34 pages.** Every page has its own title, description and structured data.
+- **A real address for each of the 35 pages.** Every page has its own title, description and structured data.
 - **Ready for search and AI tools.** The build writes the sitemap, the robots file and `llms.txt`.
 - **Works offline.** After one full visit, every page and picture opens without a connection.
 - **Works without JavaScript.** The pages can still be read.
@@ -58,7 +58,7 @@ Open <http://localhost:4173>. After an edit, stop the server and run `npm start`
 └── .github/workflows/     Checks that run on every push
 ```
 
-To add a product, add an entry to `src/products.json` and two pictures in `public/img/`: `name.webp` (2060 × 1287) and `name-phone.webp` (858 × 1232).
+To add a product, add an entry to `src/products.json`, its own page `src/pages/product-<id>.html` (with an entry in `src/pages.json`) and two pictures in `public/img/`: `name.webp` (2060 × 1287) and `name-phone.webp` (858 × 1232).
 
 `npm run build` joins these into `dist/`. It stops with an error if a link or picture points at nothing.
 

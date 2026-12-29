@@ -55,32 +55,26 @@ const numbers = {
 const withNumbers = (html) =>
   html.replace(/\{\{(phone|tel|whatsapp)\}\}/g, (_, key) => numbers[key]);
 
-// One block for each entry in src/products.json. To add a product, add an entry and its two pictures.
-const block = ({ id, name, line, facts, note, url, picture }) => `<article class="pd" id="${id}">
-  <a class="pdi" href="${url}" target="_blank" rel="noopener" aria-label="Open ${escape(name)}">
+// One block for each entry in src/products.json: a picture, the name and what it does. It opens the
+// product's own page, src/pages/product-<id>.html.
+const block = ({ id, name, line, picture }) => `<a class="pd" id="${id}" href="/products/${id}">
+  <span class="pdi">
     <picture>
       <source media="(max-width: 760px)" srcset="/img/${picture}-phone.webp" />
-      <img src="/img/${picture}.webp" width="2060" height="1287" alt="" loading="lazy" />
+      <img src="/img/${picture}.webp" width="2060" height="1287" alt="" />
     </picture>
-  </a>
-  <div class="pdt">
+  </span>
+  <span class="pdt">
     <h2>${escape(name)}</h2>
-    <p class="pdl">${escape(line)}</p>
-    <ul>${facts.map((fact) => `<li>${escape(fact)}</li>`).join('')}</ul>
-    <p class="pdn">${escape(note)}</p>
-    <a class="b p" href="${url}" target="_blank" rel="noopener">Open ${escape(name)}</a>
-  </div>
-</article>`;
+    <span class="pdl">${escape(line)}</span>
+  </span>
+</a>`;
 const withProducts = (html) =>
   html.replace(/<!-- products:.*?-->/s, products.map(block).join('\n'));
 
-// In the footer: one product links to the products page; more are listed, with a link to all of them.
 const productLinks =
-  products.length === 1
-    ? `<a href="/products">${escape(products[0].name)}</a>`
-    : products
-        .map((p) => `<a href="${p.url}" target="_blank" rel="noopener">${escape(p.name)}</a>`)
-        .join('') + '<a href="/products">All products</a>';
+  products.map((p) => `<a href="/products/${p.id}">${escape(p.name)}</a>`).join('') +
+  '<a href="/products">All products</a>';
 
 const out = {};
 for (const [name, page] of Object.entries(pages)) {
@@ -146,7 +140,7 @@ out['llms.txt'] = [
   `# ${site.name}\n\n> ${site.summary}\n\nContact: ${site.email}, phone and WhatsApp ${site.phone}\n\nBased in Nairobi, Kenya. Works online with clients anywhere.\n`,
   group('Services', (path) => path.startsWith('/services')),
   group('Work', (path) => path.startsWith('/work')),
-  `## Products\n\n${products.map((p) => `- [${p.name}](${p.url}): ${p.line} ${p.note}`).join('\n')}\n`,
+  `## Products\n\n${products.map((p) => `- [${p.name}](${p.url}): ${p.line}`).join('\n')}\n`,
   group('More', (path) => !/^\/(services|work)/.test(path)),
 ].join('\n');
 

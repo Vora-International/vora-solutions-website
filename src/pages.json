@@ -9,6 +9,11 @@
     "title": "Products: Halisi Spaces, made by Vora",
     "description": "Products made and run by Vora. The first is Halisi Spaces: offices, godowns and shops in Nairobi, each one visited before you see it."
   },
+  "product-halisi-spaces": {
+    "path": "/products/halisi-spaces",
+    "title": "Halisi Spaces: how we made it",
+    "description": "How Vora made Halisi Spaces: a building that draws itself, sizes drawn to scale, a search that forgives spelling, and three checks on every space."
+  },
   "about": {
     "path": "/about",
     "title": "About: a Nairobi software and web studio",

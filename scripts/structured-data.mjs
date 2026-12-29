@@ -67,14 +67,18 @@ export const structuredData = ({ name, page, pages, products, site, html }) => {
       areaServed: [{ '@type': 'Country', name: 'Kenya' }, 'Worldwide'],
       provider: { '@type': 'Organization', ...company, name: site.name, url: `${site.url}/` },
     });
-  const parent = page.path.match(/^\/(services|work)\//)?.[1];
+  const parent = page.path.match(/^\/(services|work|products)\//)?.[1];
   if (parent)
     graph.push({
       '@type': 'BreadcrumbList',
       itemListElement: [pages.home, pages[parent], page].map((step, i) => ({
         '@type': 'ListItem',
         position: i + 1,
-        name: ['Home', parent === 'work' ? 'Work' : 'Services', page.title][i],
+        name: [
+          'Home',
+          { work: 'Work', services: 'Services', products: 'Products' }[parent],
+          page.title,
+        ][i],
         item: site.url + step.path,
       })),
     });

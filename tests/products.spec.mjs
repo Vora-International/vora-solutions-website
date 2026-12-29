@@ -3,22 +3,26 @@ import { expect, go, test } from './helpers.mjs';
 
 const products = JSON.parse(readFileSync('src/products.json', 'utf8'));
 
-test('every product has a picture, its words and a button that opens it', async ({ page }) => {
-  await go(page, 'products');
-  await expect(page.locator('.pd')).toHaveCount(products.length);
+test('every product shows a picture, its name and what it does, and opens its own page', async ({
+  page,
+}) => {
   for (const product of products) {
+    await go(page, 'products');
+    await expect(page.locator('.pd')).toHaveCount(products.length);
     const block = page.locator(`#${product.id}`);
-    await block.scrollIntoViewIfNeeded();
     await expect(block.getByRole('heading', { name: product.name })).toBeVisible();
-    for (const words of [product.line, product.note, ...product.facts])
-      await expect(block).toContainText(words);
+    await expect(block).toContainText(product.line);
     await expect
       .poll(() => block.locator('img').evaluate((i) => i.naturalWidth))
       .toBeGreaterThan(0);
-    for (const link of await block.getByRole('link').all()) {
-      await expect(link).toHaveAttribute('href', product.url);
-      await expect(link).toHaveAttribute('target', '_blank');
-    }
+    await block.click();
+    await expect(page).toHaveURL(`/products/${product.id}`);
+    const story = page.locator('.page.on');
+    await expect(story.getByRole('heading', { level: 1 })).toContainText(product.name);
+    await expect(story.getByRole('link', { name: `Open ${product.name}` })).toHaveAttribute(
+      'href',
+      product.url,
+    );
   }
 });
 
@@ -35,7 +39,7 @@ test('Products is in the footer, and in the menu on phones only', async ({ page,
   for (const product of products)
     await expect(footer.getByRole('link', { name: product.name })).toHaveAttribute(
       'href',
-      products.length === 1 ? '/products' : product.url,
+      `/products/${product.id}`,
     );
   await footer.locator('a[href="/products"]').click();
   await expect(page).toHaveURL('/products');
