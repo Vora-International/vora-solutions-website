@@ -5482,7 +5482,7 @@ h1.sr {
 .hs2 h2 + p {
   margin-top: 20px;
 }
-.page[data-page='product-halisi-spaces'] > .hst {
+.page[data-page^='product-'] > .hst {
   margin-top: clamp(56px, 7vw, 112px);
 }
 .hsp,

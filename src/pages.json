@@ -6,13 +6,18 @@
   },
   "products": {
     "path": "/products",
-    "title": "Products: Halisi Spaces, made by Vora",
-    "description": "Products made and run by Vora. The first is Halisi Spaces: offices, godowns and shops in Nairobi, each one visited before you see it."
+    "title": "Products: Halisi Spaces and Dirisha",
+    "description": "Products made and run by Vora. Halisi Spaces lists offices, godowns and shops in Nairobi. Dirisha puts rent, water and electricity on one bill."
   },
   "product-halisi-spaces": {
     "path": "/products/halisi-spaces",
     "title": "Halisi Spaces: how we made it",
     "description": "How Vora made Halisi Spaces: a building that draws itself, sizes drawn to scale, a search that forgives spelling, and three checks on every space."
+  },
+  "product-dirisha": {
+    "path": "/products/dirisha",
+    "title": "Dirisha: rent and water on one bill",
+    "description": "How Dirisha works for landlords in Kenya: read the meters once, send one invoice on WhatsApp, and see which homes have paid by the lit windows."
   },
   "about": {
     "path": "/about",

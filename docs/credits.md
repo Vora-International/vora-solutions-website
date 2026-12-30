@@ -25,3 +25,5 @@ From Unsplash, under the [Unsplash License](https://unsplash.com/license).
 Product logos belong to their owners. They show which tools Vora works with, not a partnership.
 
 Project screenshots belong to the clients shown. Names, amounts and account details are hidden.
+
+The Dirisha pictures (`product-dirisha`, `dirisha-*`) are screens of our own product. The photographs inside them were made with AI. Names and amounts are examples.
