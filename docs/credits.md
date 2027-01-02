@@ -26,4 +26,4 @@ Product logos belong to their owners. They show which tools Vora works with, not
 
 Project screenshots belong to the clients shown. Names, amounts and account details are hidden.
 
-The Dirisha pictures (`product-dirisha`, `dirisha-*`) are screens of our own product. The photographs inside them were made with AI. Names and amounts are examples.
+The Dirisha pictures (`product-dirisha*`, `dirisha-*`) are screens of our own product. The phone, tablet and laptop around them are drawn by computer. The photographs inside them were made with AI, and the night photograph behind `dirisha-window` is from Unsplash. Names and amounts are examples.
